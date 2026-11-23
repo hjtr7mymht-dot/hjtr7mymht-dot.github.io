@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>给公众号旧文写了个自动导入博客的小工具 | MYTH 的博客</title>
+    <meta name="description" content="把搬旧文这活交给自己写的小工具">
+    <meta property="og:title" content="给公众号旧文写了个自动导入博客的小工具 | MYTH 的博客">
+    <meta property="og:description" content="把搬旧文这活交给自己写的小工具">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://hjtr7mymht-dot.github.io/blog/posts/wechat-post-import-tool.html">
+    <link rel="alternate" type="application/rss+xml" title="MYTH 的博客" href="../feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            var t = localStorage.getItem('theme');
+            if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', t);
+            // 入场动画只在 JS 可用时生效；blog.js 没跑起来就 3.5 秒后自动取消隐藏
+            document.documentElement.classList.add('js-anim');
+            setTimeout(function () {
+                if (!window.__blogReady) document.documentElement.classList.remove('js-anim');
+            }, 3500);
+        })();
+    </script>
+    <link rel="stylesheet" href="../assets/blog.css">
+</head>
+<body>
+<nav id="navbar">
+    <div class="nav-inner">
+        <a href="../../index.html" class="nav-logo">
+            <span class="logo-icon">M</span>
+            MYTH
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../index.html#about">关于</a></li>
+            <li><a href="../../index.html#repos">GitHub</a></li>
+            <li><a href="../../index.html#wechat">公众号</a></li>
+            <li><a href="../index.html" class="">博客</a></li>
+            <li><a href="../../index.html#contact">联系</a></li>
+        </ul>
+        <button class="nav-toggle" id="navToggle" aria-label="菜单">
+            <span></span><span></span><span></span>
+        </button>
+        <button class="nav-theme-toggle" id="themeToggle" aria-label="切换主题">
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="19.78" y1="4.22" x2="18.36" y2="5.64"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/></svg>
+        </button>
+    </div>
+</nav>
+<main class="container post-main">
+    <a class="back-link" href="../index.html">← 返回博客首页</a>
+    <article class="post-article">
+        <header class="post-header fade-up">
+            <div class="post-card-meta">
+                <time datetime="2026-11-23">2026 年 11 月 23 日</time>
+                <span class="tag">开发日志</span><span class="tag">Python</span>
+            </div>
+            <h1>给公众号旧文写了个自动导入博客的小工具</h1>
+            <p class="post-lede">把搬旧文这活交给自己写的小工具</p>
+        </header>
+        <div class="prose fade-up">
+<p>博客开起来之后，手里攒着一堆公众号旧文想慢慢搬过来。这事我拖了挺久，倒不是懒，是「搬一篇」的成本比想象中高。之前那篇 Gemini CLI 的评测里我写过，公众号文章排版各异、带着一堆它自己的格式，要整理成我生成器认的那套 front-matter 加纯 Markdown，挺费劲。那次是拿长上下文一条条贴、让它吐格式，能用，但每搬一篇都得开一轮对话、重新喂一遍规矩，重复得让人烦。</p>
+<p>于是就想，不如写个小工具，把这套重复劳动固化下来。</p>
+<h2 id="想清楚它要干什么">想清楚它要干什么</h2>
+<p>我把需求收敛成一句话：丢一篇公众号文章进去，吐一个能直接进 <code>posts/</code> 目录的 <code>.md</code> 出来。</p>
+<p>拆开就三步。第一步清洗，把公众号那些花哨的、跟内容无关的格式去掉，只留下干干净净的文字和结构；第二步提取，从原文里把标题、日期这些 front-matter 要用的字段抠出来；第三步组装，套上生成器认的那个壳子，写到目录里。</p>
+<p>思路不难，真正磨人的是每一步的「度」。</p>
+<h2 id="清洗这步最不好拿捏">清洗这步最不好拿捏</h2>
+<p>清洗力度是个悖论：下手太狠，正文里该留的东西一起没了；下手太轻，一堆公众号特有的杂质跟到博客里，渲染出来乱七八糟。我调了好几轮，才大概摸到哪些该去、哪些得留。</p>
+<p>图片尤其要小心。博客是静态站，图片得能正常显示才算搬成功，所以处理的时候千万不能把图片的源地址弄丢。这块我宁可保守一点，宁可多留，也不敢乱删——删掉的还能手动补回来，弄丢了反而更难收拾。</p>
+<h2 id="那些隐性规矩得自己写死">那些隐性规矩得自己写死</h2>
+<p>组装 front-matter 的时候，我把之前跟 AI 反复强调过的几条规矩直接写进了工具里：<code>---</code> 上下包裹、冒号后一个空格、<code>tags</code> 用逗号分隔不要方括号、绝不用 Markdown 表格、正文从第二个 <code>---</code> 之后空一行开始。</p>
+<p>这些规矩以前是靠我在对话里一次次念叨，现在在工具里一次性写死，反而踏实。它不会忘，也不会自作主张画个表格出来。我念叨了那么久的东西，终于不用再念了。</p>
+<h2 id="最后做成了半自动">最后做成了半自动</h2>
+<p>一开始我想做全自动：扔一堆链接进去，全部自动搬完。真动手就发现不现实——公众号那边的格式并不统一，总有些文章跳出预设，自动处理完还是得人看一眼。</p>
+<p>所以最后妥协成半自动：工具负责把脏活累活干掉，把一篇乱糟糟的原文收拾成八九不离十的草稿，我再肉眼过一遍、补两句摘要，确认没问题就丢进 <code>posts/</code>、跑一下 <code>python3 build.py</code>，完事。</p>
+<p>说实话这个结果比我预想的实用。全自动听着漂亮，但为了那几个例外去堆复杂度，不值；半自动承认了「有些地方还是人眼靠谱」，反而省事。写这工具没用什么高深东西，就是从「每次都手动重复」里，把能固定的那部分固定下来。博客这东西，写起来够轻，才写得下去。</p>
+        </div>
+    </article>
+    <div class="post-nav"><a class="post-nav-link next" href="pyinstaller-packaging-pitfalls.html"><span>更早一篇</span><strong>用 PyInstaller 打包桌面应用，我踩过的 5 个坑</strong></a></div>
+</main>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p>© 2026 MYTH · 用 Python 生成的静态博客</p>
+        <div class="footer-links">
+            <a href="../../index.html">首页</a>
+            <a href="../../index.html#repos">开源项目</a>
+            <a href="https://github.com/hjtr7mymht-dot" target="_blank" rel="noopener">GitHub</a>
+            <a href="../feed.xml">RSS</a>
+        </div>
+    </div>
+</footer>
+<script src="../assets/blog.js"></script>
+</body>
+</html>
