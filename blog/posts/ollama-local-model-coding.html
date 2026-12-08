@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用 Ollama 在 Mac 上跑本地小模型写代码，最后我把它当备胎 | MYTH 的博客</title>
+    <meta name="description" content="本地小模型能干活，但还当不了主力">
+    <meta property="og:title" content="用 Ollama 在 Mac 上跑本地小模型写代码，最后我把它当备胎 | MYTH 的博客">
+    <meta property="og:description" content="本地小模型能干活，但还当不了主力">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://hjtr7mymht-dot.github.io/blog/posts/ollama-local-model-coding.html">
+    <link rel="alternate" type="application/rss+xml" title="MYTH 的博客" href="../feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            var t = localStorage.getItem('theme');
+            if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', t);
+            // 入场动画只在 JS 可用时生效；blog.js 没跑起来就 3.5 秒后自动取消隐藏
+            document.documentElement.classList.add('js-anim');
+            setTimeout(function () {
+                if (!window.__blogReady) document.documentElement.classList.remove('js-anim');
+            }, 3500);
+        })();
+    </script>
+    <link rel="stylesheet" href="../assets/blog.css">
+</head>
+<body>
+<nav id="navbar">
+    <div class="nav-inner">
+        <a href="../../index.html" class="nav-logo">
+            <span class="logo-icon">M</span>
+            MYTH
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../index.html#about">关于</a></li>
+            <li><a href="../../index.html#repos">GitHub</a></li>
+            <li><a href="../../index.html#wechat">公众号</a></li>
+            <li><a href="../index.html" class="">博客</a></li>
+            <li><a href="../../index.html#contact">联系</a></li>
+        </ul>
+        <button class="nav-toggle" id="navToggle" aria-label="菜单">
+            <span></span><span></span><span></span>
+        </button>
+        <button class="nav-theme-toggle" id="themeToggle" aria-label="切换主题">
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="19.78" y1="4.22" x2="18.36" y2="5.64"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/></svg>
+        </button>
+    </div>
+</nav>
+<main class="container post-main">
+    <a class="back-link" href="../index.html">← 返回博客首页</a>
+    <article class="post-article">
+        <header class="post-header fade-up">
+            <div class="post-card-meta">
+                <time datetime="2026-12-09">2026 年 12 月 9 日</time>
+                <span class="tag">AI工具评测</span>
+            </div>
+            <h1>用 Ollama 在 Mac 上跑本地小模型写代码，最后我把它当备胎</h1>
+            <p class="post-lede">本地小模型能干活，但还当不了主力</p>
+        </header>
+        <div class="prose fade-up">
+<p>用云端模型写代码久了，心里总会冒出一个念头：能不能让模型跑在自己机器上。不用等网络、不用管额度、代码不出本机，听起来哪一条都挺香。我的 Mac 是 24GB 统一内存，正好够跑那些小尺寸的模型，于是就装了个 Ollama，断断续续试了一阵。</p>
+<h2 id="装起来和跑起来都不难">装起来和跑起来都不难</h2>
+<p>Ollama 这块做得挺省心，装完之后在终端里拉个模型就能对话，也带一个本地接口，编辑器或者自己写的小脚本都能接上去调。24GB 内存跑 7B 上下的量化模型是没问题的，加载完还剩点余量，不至于把整台机器拖死。第一轮跑通的时候我还挺兴奋，觉得“本地 AI 编程”这事儿原来门槛这么低。</p>
+<h2 id="它擅长的那一小块">它擅长的那一小块</h2>
+<p>用得最多的是些零碎的活。写个正则、把一个函数改清楚点、解释一段看不懂的代码、给变量起名，这类问题丢给本地模型，它答得挺稳。因为不联网，敲下去就有回应，没有排队等待的焦虑；代码里有我自己的路径、接口、半成品逻辑，也不担心传出去。</p>
+<p>离线这一点在真断网的时候特别值钱。有一次网络抽风，云端的工具全在那儿转圈，我反而还能开着本地模型问几个小问题，那种“至少还有个能用的”感觉，是它给我最大的加分项。</p>
+<h2 id="但它当不了主力">但它当不了主力</h2>
+<p>问题出在稍微复杂一点的地方。多文件的项目、跨几个模块的重构、让它读一圈代码再给方案，这些活本地小模型基本接不住。上下文一长，它就开始丢三落四，前面说好的约定过两轮就忘。更烦的是一本正经地胡说，编一个并不存在的函数名、给一个参数顺序反了的调用，看着像模像样，不跑一遍根本发现不了。</p>
+<p>还有速度。小模型是本地跑，可吐字速度并不快，等它慢悠悠打完一整段解释，那点时间我自己都把代码写完了。省下的网络延迟，又被生成速度吃回去了。</p>
+<h2 id="我最后的分工">我最后的分工</h2>
+<p>试下来我把它定成一个备胎角色：断网时的应急、隐私敏感的片段、以及那些不值得开一轮云端对话的小问题，交给本地；真正的开发和长链路任务，还是走云端。两边各干各的，谁也别勉强谁。</p>
+<p>24GB 这个内存，跑大一号的模型不是不行，就是慢到失去意义；跑小一号的又不够聪明，中间那道缝不好补。这是我这次最大的体会——本地模型不是云端模型的缩小版，它是另一种东西，得换个期待去用它。</p>
+<p>如果你也想在 Mac 上试试，我的建议是：别一上来就想着替代主力，先拿它干几天零活，感受一下它在哪一步开始掉链子，那条线画清楚了，你自然知道该把它放在什么位置。</p>
+        </div>
+    </article>
+    <div class="post-nav"><a class="post-nav-link next" href="wechat-post-import-tool.html"><span>更早一篇</span><strong>给公众号旧文写了个自动导入博客的小工具</strong></a></div>
+</main>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p>© 2026 MYTH · 用 Python 生成的静态博客</p>
+        <div class="footer-links">
+            <a href="../../index.html">首页</a>
+            <a href="../../index.html#repos">开源项目</a>
+            <a href="https://github.com/hjtr7mymht-dot" target="_blank" rel="noopener">GitHub</a>
+            <a href="../feed.xml">RSS</a>
+        </div>
+    </div>
+</footer>
+<script src="../assets/blog.js"></script>
+</body>
+</html>

@@ -6,6 +6,13 @@
     <description>AI 工具拆解、Python 自动化与物联网实践的真实记录。</description>
     <language>zh-cn</language>
     <item>
+      <title>用 Ollama 在 Mac 上跑本地小模型写代码，最后我把它当备胎</title>
+      <link>https://hjtr7mymht-dot.github.io/blog/posts/ollama-local-model-coding.html</link>
+      <guid>https://hjtr7mymht-dot.github.io/blog/posts/ollama-local-model-coding.html</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 +0800</pubDate>
+      <description>本地小模型能干活，但还当不了主力</description>
+    </item>
+    <item>
       <title>给公众号旧文写了个自动导入博客的小工具</title>
       <link>https://hjtr7mymht-dot.github.io/blog/posts/wechat-post-import-tool.html</link>
       <guid>https://hjtr7mymht-dot.github.io/blog/posts/wechat-post-import-tool.html</guid>
