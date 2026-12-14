@@ -6,6 +6,13 @@
     <description>AI 工具拆解、Python 自动化与物联网实践的真实记录。</description>
     <language>zh-cn</language>
     <item>
+      <title>每天七公里，是我写代码的另一半</title>
+      <link>https://hjtr7mymht-dot.github.io/blog/posts/walk-7km-coding-rhythm.html</link>
+      <guid>https://hjtr7mymht-dot.github.io/blog/posts/walk-7km-coding-rhythm.html</guid>
+      <pubDate>Mon, 14 Dec 2026 00:00:00 +0800</pubDate>
+      <description>走路不是锻炼，是写代码的前半段</description>
+    </item>
+    <item>
       <title>用 Ollama 在 Mac 上跑本地小模型写代码，最后我把它当备胎</title>
       <link>https://hjtr7mymht-dot.github.io/blog/posts/ollama-local-model-coding.html</link>
       <guid>https://hjtr7mymht-dot.github.io/blog/posts/ollama-local-model-coding.html</guid>

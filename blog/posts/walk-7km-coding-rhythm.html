@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每天七公里，是我写代码的另一半 | MYTH 的博客</title>
+    <meta name="description" content="走路不是锻炼，是写代码的前半段">
+    <meta property="og:title" content="每天七公里，是我写代码的另一半 | MYTH 的博客">
+    <meta property="og:description" content="走路不是锻炼，是写代码的前半段">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://hjtr7mymht-dot.github.io/blog/posts/walk-7km-coding-rhythm.html">
+    <link rel="alternate" type="application/rss+xml" title="MYTH 的博客" href="../feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            var t = localStorage.getItem('theme');
+            if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', t);
+            // 入场动画只在 JS 可用时生效；blog.js 没跑起来就 3.5 秒后自动取消隐藏
+            document.documentElement.classList.add('js-anim');
+            setTimeout(function () {
+                if (!window.__blogReady) document.documentElement.classList.remove('js-anim');
+            }, 3500);
+        })();
+    </script>
+    <link rel="stylesheet" href="../assets/blog.css">
+</head>
+<body>
+<nav id="navbar">
+    <div class="nav-inner">
+        <a href="../../index.html" class="nav-logo">
+            <span class="logo-icon">M</span>
+            MYTH
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../index.html#about">关于</a></li>
+            <li><a href="../../index.html#repos">GitHub</a></li>
+            <li><a href="../../index.html#wechat">公众号</a></li>
+            <li><a href="../index.html" class="">博客</a></li>
+            <li><a href="../../index.html#contact">联系</a></li>
+        </ul>
+        <button class="nav-toggle" id="navToggle" aria-label="菜单">
+            <span></span><span></span><span></span>
+        </button>
+        <button class="nav-theme-toggle" id="themeToggle" aria-label="切换主题">
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="19.78" y1="4.22" x2="18.36" y2="5.64"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/></svg>
+        </button>
+    </div>
+</nav>
+<main class="container post-main">
+    <a class="back-link" href="../index.html">← 返回博客首页</a>
+    <article class="post-article">
+        <header class="post-header fade-up">
+            <div class="post-card-meta">
+                <time datetime="2026-12-14">2026 年 12 月 14 日</time>
+                <span class="tag">开发日志</span>
+            </div>
+            <h1>每天七公里，是我写代码的另一半</h1>
+            <p class="post-lede">走路不是锻炼，是写代码的前半段</p>
+        </header>
+        <div class="prose fade-up">
+<p>有个规律我观察了大半年：白天卡得最死的问题，十有八九是在路上想通的，不是在桌前。</p>
+<p>那天也是。一个函数改到第三遍还是不对，逻辑看着都对，跑起来就是差一点。我又盯着屏幕看了二十分钟，改了两个变量名，删了一行又加回来——纯消耗。最后关掉编辑器出门走路，走到一半突然反应过来：问题根本不在那个函数里，是我把上游的返回值当成已经清洗过的了。回到家删掉三行，通。</p>
+<h2 id="走路时脑子其实没停">走路时脑子其实没停</h2>
+<p>很多人以为走路是放空，我自己的体感不是。它更像是把前台关掉、后台继续跑。坐在屏幕前的时候，注意力全被那一行代码吸住，视野是窄的；走起来之后眼睛有东西看，手没活干，脑子反而开始往上翻——这个数据是从哪来的，我为什么要这么设计，是不是一开始就问错了问题。</p>
+<p>这种状态在桌前很难进入。桌前太容易「做点什么」了，改个名字、调个缩进、重跑一遍，都是动作，都让人感觉自己没停。走路上没这些动作可做，只能想。</p>
+<h2 id="七公里大概是个刚好的长度">七公里大概是个刚好的长度</h2>
+<p>我每天走一个半小时左右，差不多七公里。这个长度是自己长出来的，不是算出来的：短了话没想完就回家了，长了腿会开始提醒你，注意力又跑回身体上。</p>
+<p>一个半小时刚好够认真想完一件中等难度的事，还留一点富余让它自己发酵。太简单的问题用不着走，太难的问题走一趟也想不通——那种要靠拆、靠查、靠动手试，走路帮不上。走路能治的是「中间那一层」：思路有，但打结了，或者方向偏了没意识到。</p>
+<h2 id="我把它接进了写代码的流程">我把它接进了写代码的流程</h2>
+<p>现在大概是这样三段。</p>
+<p>出门前，把今天卡的地方用一句话写在备忘录里，只写一句，不写背景。写一句这个动作本身就是筛选——很多问题你写不出来，说明它还不值得带出去想。</p>
+<p>路上只带一个问题。想着想着会跑到别的地方去，跑到哪算哪，但如果最后能绕回那句备忘录，通常就有收获了。</p>
+<p>回来第一件事不是打开编辑器，是先把结论敲成一两行字。哪怕结论是「这个方向不对，得换」。先落结论，再动手，能挡掉很多「回来就忘了、又从头看一遍代码」的浪费。</p>
+<h2 id="它治的是另一种懒">它治的是另一种懒</h2>
+<p>写代码写久了会有一种错觉：坐在那儿时间越长，产出越多。实际上卡住的时候，连续盯两小时屏幕，产出可能是负的——你会开始改那些本来没坏的东西。</p>
+<p>我给自己定的判断很简单：同一个地方连着改两轮还没有进展，就出门。不是奖励自己，是不想让手继续破坏现场。</p>
+<p>代价也说清楚。这一个半小时是净支出，一天就那么点时间。赶得紧的时候我也会不走，但连续几天不走，明显能感觉到代码变毛躁：想一步写一步，补丁摞补丁。这时候就知道该停下来走一趟了。</p>
+<h2 id="最后">最后</h2>
+<p>呼市这会儿风已经能穿外套了，走起来反而不冷，站住才冷。</p>
+<p>我一直觉得走路和写代码是同一件事的两面，都是节奏问题：什么时候推进，什么时候停，什么时候该彻底离开一会儿。区别只是走路这个版本，身体先替你做到了。</p>
+        </div>
+    </article>
+    <div class="post-nav"><a class="post-nav-link next" href="ollama-local-model-coding.html"><span>更早一篇</span><strong>用 Ollama 在 Mac 上跑本地小模型写代码，最后我把它当备胎</strong></a></div>
+</main>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p>© 2026 MYTH · 用 Python 生成的静态博客</p>
+        <div class="footer-links">
+            <a href="../../index.html">首页</a>
+            <a href="../../index.html#repos">开源项目</a>
+            <a href="https://github.com/hjtr7mymht-dot" target="_blank" rel="noopener">GitHub</a>
+            <a href="../feed.xml">RSS</a>
+        </div>
+    </div>
+</footer>
+<script src="../assets/blog.js"></script>
+</body>
+</html>
