@@ -121,7 +121,7 @@ const BUILTIN = {"name": "工业互联网数据分析", "mc": [{"n": 1, "stem": 
 const KEY = 'gwds-v2';
 
 /* ---------------- 状态 ---------------- */
-let st = { banks: [], active: 'builtin', prog: {} };
+let st = { banks: [], active: 'builtin', prog: {}, syncQ: {}, sync: { token: '', repo: 'hjtr7mymht-dot/quiz-sync', path: 'quiz/progress.json', last: 0 } };
 let ui = { tab: 'quiz', shuffle: false, preview: null, parsedName: '' };
 
 function builtinBank(){
@@ -143,6 +143,11 @@ function load(){
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
     if(s && s.banks) st = s;
   }catch(e){}
+  if(!st.syncQ) st.syncQ = {};
+  if(!st.sync){ st.sync = {}; }
+  st.sync.token = st.sync.token || ''; st.sync.repo = st.sync.repo || 'hjtr7mymht-dot/quiz-sync';
+  if(st.sync.repo && !st.sync.repo.includes('/')) st.sync.repo = 'hjtr7mymht-dot/quiz-sync';
+  st.sync.path = st.sync.path || 'quiz/progress.json'; st.sync.last = st.sync.last || 0;
   // 迁移旧版进度（gwds-quiz-v1）
   try{
     if(!st.prog.builtin){
@@ -327,12 +332,14 @@ function submitQuiz(){
   p.done++;
   if(ok === true){ p.right++; removeWrong(q.id); }
   if(ok === false){ addWrong(q.id); }
+  if(ok !== null) recordStatus(q.id, ok);
   save(); renderQuiz();
 }
 function selfMark(q, right){
   const p = prog();
   p.started[q.id] = { sel: (p.picks[q.id]||[]).slice(), ok: right };
   if(right) removeWrong(q.id); else addWrong(q.id);
+  recordStatus(q.id, right);
   save(); renderQuiz();
 }
 function addWrong(id){
@@ -469,6 +476,12 @@ function renderBanks(){
     + '<button class="btn sm" id="parsePaste">识别并预览</button></div></div>'
     + '<div id="previewBox"></div>'
     + '</div>'
+    + '<div class="card"><div class="qhead"><span class="badge">云同步</span><span class="qnum" id="syncState">' + (st.sync.token ? (st.sync.last ? '上次同步 ' + new Date(st.sync.last).toLocaleString() : '已配置') : '未配置') + '</span></div>'
+    + '<div class="tip">多设备刷题进度自动同步：结果存在你自己的私有 GitHub 仓库（需 repo 权限的 token）。手机、电脑、iPad 填同一个 token 即可。</div>'
+    + '<input id="syncTok" type="password" placeholder="GitHub token (ghp_...)" value="' + esc(st.sync.token) + '" style="width:100%;margin-top:8px;border:1.5px solid #dce1ea;border-radius:10px;padding:10px;font-size:13px;outline:none">'
+    + '<div class="row" style="margin-top:8px"><input id="syncRepo" value="' + esc(st.sync.repo) + '" placeholder="仓库 owner/name" style="flex:1;border:1.5px solid #dce1ea;border-radius:10px;padding:10px;font-size:13px;outline:none">'
+    + '<input id="syncPath" value="' + esc(st.sync.path) + '" placeholder="文件路径" style="flex:1;border:1.5px solid #dce1ea;border-radius:10px;padding:10px;font-size:13px;outline:none"></div>'
+    + '<div class="row" style="margin-top:8px"><button class="btn sm" id="syncSave">保存并立即同步</button><span class="tip" id="syncMsg" style="margin:0"></span></div></div>'
     + '<div class="card"><div class="row"><button class="btn sm ghost" id="btnExport">导出当前题库 JSON</button><span class="tip" style="margin:0">可留作备份，也能导入回刷题库</span></div></div>';
 
   $('#view').innerHTML = h;
@@ -503,6 +516,15 @@ function renderBanks(){
     a.href = URL.createObjectURL(blob);
     a.download = b.name + '.json';
     document.body.appendChild(a); a.click(); a.remove();
+  };
+  const ss = $('#syncSave');
+  if(ss) ss.onclick = () => {
+    st.sync.token = ($('#syncTok').value || '').trim();
+    st.sync.repo = ($('#syncRepo').value || 'hjtr7mymht-dot/quiz-sync').trim();
+    if(!st.sync.repo.includes('/')) st.sync.repo = 'hjtr7mymht-dot/quiz-sync';
+    st.sync.path = ($('#syncPath').value || 'quiz/progress.json').trim();
+    save();
+    doSync(true);
   };
   $('#filePick').onchange = async (e) => {
     const f = e.target.files[0];
@@ -709,6 +731,91 @@ function normAnsTF(a){
   return '';
 }
 
+
+/* ---------------- 云同步（GitHub 仓库文件） ---------------- */
+let pushTimer = null;
+function b64utf8(str){ return btoa(unescape(encodeURIComponent(str))); }
+function unb64utf8(c){ return decodeURIComponent(escape(atob(String(c).replace(/\s/g, '')))); }
+function ghHeaders(){
+  return { 'Authorization': 'Bearer ' + st.sync.token, 'Accept': 'application/vnd.github+json' };
+}
+function recordStatus(qid, ok){
+  if(!st.syncQ[st.active]) st.syncQ[st.active] = {};
+  st.syncQ[st.active][qid] = { ok: !!ok, ts: Date.now() };
+  schedulePush();
+}
+function schedulePush(){
+  if(!st.sync.token) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { doSync(false); }, 2000);
+}
+function mergeSync(a, b){
+  const out = {};
+  [a || {}, b || {}].forEach(src => {
+    for(const bid in src){
+      out[bid] = out[bid] || {};
+      for(const qid in src[bid] || {}){
+        const v = src[bid][qid], cur = out[bid][qid];
+        if(!cur || (v.ts || 0) > (cur.ts || 0)) out[bid][qid] = v;
+      }
+    }
+  });
+  return out;
+}
+function applySyncQ(){
+  for(const bid in st.syncQ || {}){
+    const p = st.prog[bid] || (st.prog[bid] = blankProg());
+    const qs = st.syncQ[bid] || {};
+    p.wrong = Object.keys(qs).filter(qid => qs[qid].ok === false);
+  }
+  save();
+}
+function syncMsg(t){ const el = document.getElementById('syncMsg'); if(el) el.textContent = t; }
+function seedSyncQ(){
+  for(const bid in st.prog){
+    const w = (st.prog[bid] && st.prog[bid].wrong) || [];
+    if(!st.syncQ[bid]) st.syncQ[bid] = {};
+    w.forEach(qid => { if(!st.syncQ[bid][qid]) st.syncQ[bid][qid] = { ok:false, ts: 0 }; });
+  }
+}
+async function doSync(manual){
+  if(!st.sync.token){ if(manual) alert('先在题库页填 GitHub token'); return; }
+  seedSyncQ();
+  syncMsg('同步中…');
+  try{
+    const url = 'https://api.github.com/repos/' + st.sync.repo.trim() + '/contents/' + st.sync.path.trim();
+    let sha = null, remoteBanks = null;
+    const r = await fetch(url + '?t=' + Date.now(), { headers: ghHeaders() });
+    if(r.status === 200){
+      const j = await r.json();
+      sha = j.sha;
+      try{ const d = JSON.parse(unb64utf8(j.content)); remoteBanks = d.banks || {}; }catch(e){ remoteBanks = {}; }
+    } else if(r.status !== 404){
+      throw new Error('读取失败 HTTP ' + r.status);
+    }
+    const merged = mergeSync(st.syncQ, remoteBanks);
+    st.syncQ = merged;
+    applySyncQ();
+    const body = { message: 'sync ' + new Date().toISOString(), content: b64utf8(JSON.stringify({ v: 1, ts: Date.now(), banks: merged })) };
+    if(sha) body.sha = sha;
+    const w = await fetch(url, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders()), body: JSON.stringify(body) });
+    if(!w.ok){
+      const err = await w.json().catch(() => ({}));
+      throw new Error('写入失败 HTTP ' + w.status + ' ' + (err.message || ''));
+    }
+    st.sync.last = Date.now();
+    save();
+    syncMsg('已同步 ' + new Date(st.sync.last).toLocaleTimeString());
+    const stEl = document.getElementById('syncState');
+    if(stEl) stEl.textContent = '上次同步 ' + new Date(st.sync.last).toLocaleString();
+    if(manual) alert('同步完成');
+    if(ui.tab === 'quiz') renderQuiz(); else if(ui.tab === 'wrong') renderWrong();
+  }catch(e){
+    syncMsg('同步失败：' + (e.message || e));
+    if(manual) alert('同步失败：' + (e.message || e));
+  }
+}
+
 /* ---------------- 简答 ---------------- */
 function renderCode(){
   $('#segMode').style.display = 'none';
@@ -766,8 +873,10 @@ $('#segWrong').onclick = () => switchMode('wrong');
 
 /* ---------------- 启动 ---------------- */
 load();
+applySyncQ();
 switchTab('quiz');
 save();
+if(st.sync.token){ setTimeout(() => doSync(false), 800); }
 if('serviceWorker' in navigator){ window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 </script>
 </body>
