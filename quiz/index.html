@@ -4,23 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="数据分析刷题">
+<meta name="apple-mobile-web-app-title" content="刷题库">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#2563eb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>工业互联网数据分析 · 刷题</title>
+<title>刷题库</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#f4f6fa;color:#1f2329;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:calc(10px + env(safe-area-inset-top)) 10px calc(96px + env(safe-area-inset-bottom))}
+html,body{margin:0}
+body{background:#f4f6fa;color:#1f2329;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  padding:calc(10px + env(safe-area-inset-top)) 10px calc(150px + env(safe-area-inset-bottom))}
 .wrap{max-width:680px;margin:0 auto}
 .top{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 10px}
-.title{font-size:18px;font-weight:700}
+.title{font-size:19px;font-weight:700}
 .sub{font-size:12px;color:#7a818c;margin-top:2px}
-.tabs{display:flex;gap:6px}
-.tab{padding:6px 12px;border-radius:999px;background:#e8ecf3;color:#444;font-size:13px;border:0}
-.tab.on{background:#2563eb;color:#fff}
+.seg{display:flex;background:#e8ecf3;border-radius:999px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:999px;font-size:13px;color:#555}
+.seg button.on{background:#fff;color:#2563eb;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .bar{height:6px;background:#e3e8f0;border-radius:99px;overflow:hidden;margin:0 2px 10px}
 .bar>i{display:block;height:100%;width:0;background:#2563eb;transition:width .2s}
 .meta{display:flex;justify-content:space-between;font-size:12px;color:#7a818c;margin:0 2px 8px}
@@ -28,10 +30,11 @@ body{margin:0;background:#f4f6fa;color:#1f2329;font:15px/1.55 -apple-system,Blin
 .qhead{display:flex;gap:8px;align-items:center;margin-bottom:8px}
 .badge{font-size:11px;padding:2px 8px;border-radius:99px;background:#eef2ff;color:#3b4cca}
 .badge.tf{background:#ecfdf5;color:#0f7a4d}
+.badge.warn{background:#fff7ed;color:#b45309}
 .qnum{font-size:12px;color:#7a818c}
 .stem{font-size:16px;font-weight:600;white-space:pre-wrap;word-break:break-word}
 .opt{display:flex;gap:10px;border:1.5px solid #dce1ea;border-radius:10px;padding:10px 12px;margin:8px 0 0;cursor:pointer;transition:.12s;align-items:flex-start;white-space:pre-wrap;word-break:break-word}
-.opt .k{font-weight:700;min-width:18px;color:#3b4cca}
+.opt .k{font-weight:700;min-width:16px;color:#3b4cca}
 .opt.sel{border-color:#2563eb;background:#eaf1ff}
 .opt.correct{border-color:#16a34a;background:#e9f7ee}
 .opt.wrong{border-color:#dc2626;background:#fdecec}
@@ -39,269 +42,732 @@ body{margin:0;background:#f4f6fa;color:#1f2329;font:15px/1.55 -apple-system,Blin
 .res{margin-top:12px;font-size:14px;font-weight:700}
 .res.ok{color:#16a34a}
 .res.no{color:#dc2626}
+.res.na{color:#b45309}
 .ansline{margin-top:6px;font-size:14px}
 .ansline b{color:#c00000}
-.note{margin-top:8px;background:#f7f9fc;border-left:4px solid #2563eb;padding:9px 11px;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.65;color:#333}
-.note b{color:#1f4e79}
-.btns{display:flex;gap:8px;margin-top:14px}
+.note{margin-top:8px;background:#f7f9fc;border-left:4px solid #2563eb;padding:9px 11px;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.65;color:#333;white-space:pre-wrap}
+.bar-btns{display:flex;gap:8px;margin-top:14px}
 .btn{flex:1;border:0;border-radius:10px;padding:12px 10px;font-size:15px;font-weight:600;background:#2563eb;color:#fff}
 .btn.ghost{background:#e8ecf3;color:#333}
+.btn.danger{background:#fee2e2;color:#b91c1c}
+.btn.sm{padding:6px 10px;font-size:12.5px;font-weight:500;flex:none;border-radius:8px}
 .btn:disabled{opacity:.45}
 .btn:active{transform:scale(.99)}
+.action{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e3e8f0;padding:8px 12px;display:flex;gap:8px;z-index:6}
+.action .btn{font-size:14.5px;padding:11px}
+@media(min-width:700px){.action{max-width:680px;left:50%;transform:translateX(-50%);border-radius:12px 12px 0 0;border:1px solid #e3e8f0}}
+.tabbar{position:fixed;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+  background:#fff;border-top:1px solid #e3e8f0;display:flex;z-index:7}
+.tabbar button{flex:1;border:0;background:transparent;font-size:11.5px;color:#8a919c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+.tabbar button i{font-style:normal;font-size:19px;line-height:1}
+.tabbar button.on{color:#2563eb;font-weight:600}
+@media(min-width:700px){.tabbar{max-width:680px;left:50%;transform:translateX(-50%);border:1px solid #e3e8f0;border-radius:12px 12px 0 0}}
 .big{background:#fff;border-radius:14px;padding:18px 14px;text-align:center;box-shadow:0 2px 10px rgba(20,40,80,.06);margin-bottom:12px}
 .score{font-size:34px;font-weight:800;color:#2563eb}
 .grid2{display:flex;gap:8px;margin-top:12px}
-.wrong-item{border-top:1px solid #eef1f6;padding:10px 0;font-size:14px}
-.wrong-item .ans{color:#16a34a;font-weight:600;font-size:13px}
+.hide{display:none}
 pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:10px;overflow-x:auto;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;white-space:pre;margin:10px 0 0}
 details{margin:10px 0 0}
 summary{cursor:pointer;color:#2563eb;font-weight:600;font-size:14px}
-.hide{display:none}
 .qstem{max-height:150px;overflow:auto;background:#f7f9fc;border-radius:8px;padding:9px 10px;font-size:13px;white-space:pre-wrap;color:#333;line-height:1.6}
-.foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e3e8f0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:5}
-.foot .btn{font-size:14px;padding:10px}
-@media(min-width:700px){.foot{max-width:680px;left:50%;transform:translateX(-50%);border-radius:12px 12px 0 0;border:1px solid #e3e8f0}}
-.tip{font-size:12px;color:#7a818c;margin:4px 2px}
+.wq{border-top:1px solid #eef1f6;padding:12px 0}
+.wq:first-child{border-top:0;padding-top:2px}
+.wq .t{font-size:14.5px;font-weight:600;white-space:pre-wrap;word-break:break-word;margin-bottom:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bank{cursor:pointer}
+.bank.on{border:2px solid #2563eb}
+.bank .nm{font-size:15.5px;font-weight:700}
+.bank .meta2{font-size:12.5px;color:#7a818c;margin-top:3px}
+textarea{width:100%;min-height:120px;border:1.5px solid #dce1ea;border-radius:10px;padding:10px;font:13px/1.5 -apple-system,sans-serif;resize:vertical;outline:none}
+textarea:focus{border-color:#2563eb}
+input[type=file]{display:none}
+.preview{background:#f0f7ff;border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+.tip{font-size:12px;color:#7a818c;margin:6px 2px 0;line-height:1.6}
+.empty{text-align:center;color:#8a919c;font-size:13.5px;padding:26px 10px}
+.footnote{text-align:center;color:#9aa1ab;font-size:12px;margin-top:6px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div>
-      <div class="title">工业互联网数据分析 · 刷题</div>
-      <div class="sub" id="subline"></div>
+      <div class="title" id="hdTitle">刷题</div>
+      <div class="sub" id="hdSub"></div>
     </div>
-    <div class="tabs">
-      <button class="tab on" id="tabQuiz">刷题</button>
-      <button class="tab" id="tabCode">简答</button>
-      <button class="tab" id="btnReset" style="background:transparent;color:#7a818c">重置</button>
+    <div class="seg" id="segMode">
+      <button id="segAll" class="on">全部</button>
+      <button id="segWrong">错题</button>
     </div>
   </div>
 
-  <div id="viewQuiz">
-    <div class="meta"><span id="progText"></span><span id="scoreText"></span></div>
-    <div class="bar"><i id="progBar"></i></div>
-    <div id="qbox"></div>
-    <div id="resultBox" class="hide"></div>
-  </div>
-
-  <div id="viewCode" class="hide"></div>
+  <main id="view"></main>
 </div>
 
-<div class="foot" id="foot">
+<div class="action hide" id="actionBar">
   <button class="btn ghost" id="btnPrev">上一题</button>
   <button class="btn" id="btnMain">提交答案</button>
-  <button class="btn ghost" id="btnOrder">随机</button>
+  <button class="btn ghost" id="btnShuffle" style="flex:none;padding:11px 14px">随机</button>
 </div>
 
-<script>
-const DATA = {"mc": [{"n": 1, "stem": "下列关于数据分析说法正确的是(   )。", "opts": [["A", "数据分析是数学、统计学理论结合科学的统计分析方法"], ["B", "数学分析方法侧重于数量关系，解决定量化问题，依赖于计算机进行逻辑计算"], ["C", "统计学分析方法侧重于解释数据之间潜在的规律和趋势，对数据进行推断统计，依赖于excel和python等软件进行建模处理"], ["D", "数据分析是大数据分析方法"]], "ans": "ABC", "note": "数据分析＝数学/统计学理论＋分析方法；数学分析方法偏数量关系、定量计算，统计学分析方法偏推断和规律解释，两者都依赖软件工具。D 错，数据分析不限于大数据，小数据同样可以做。"}, {"n": 2, "stem": "下列关于数据分析概念正确的是(   )。", "opts": [["A", "数据分析包括狭义的数据分析和数据挖掘"], ["B", "数据分析又称为广义的数据分析"], ["C", "狭义数据分析是指根据分析目的，采用对比分析、分组分析、交叉分析和回归分析等分析方法，对收集的数据进行处理与分析，提取有价值的信息，发挥数据的作用，得到一个特征统计量结果的过程"], ["D", "数据挖掘（Data Mining,DM）是指从海量的数据中通过相关的算法/模型发现隐藏在数据中的规律和知识的过程"]], "ans": "ABCD", "note": "广义的数据分析＝狭义数据分析＋数据挖掘；狭义偏描述与统计，有明确目标；数据挖掘从海量数据中用算法/模型发掘未知规律。B 的说法是教材里“数据分析又称广义数据分析”的常见表述。"}, {"n": 3, "stem": "下列关于狭义的数据分析和数据挖掘的区别和联系说法正确的是(   )。", "opts": [["A", "数据分析处理的是海量的数据，数据量极大；而数据挖掘处理的数据量不一定很大"], ["B", "数据分析往往有比较明确的目标；而数据挖掘所发现的内容往往是未知的，需要通过数据挖掘方法发现隐藏在数据中的有价值的信息及知识"], ["C", "数据挖掘着重于展现数据间的关系；而数据分析可以通过现有的数据并结合数据模型对未知的情况进行预测和估计"], ["D", "数据分析与数据挖掘联系紧密、相辅相成，数据分析的结果需要进一步挖掘才能得到更有价值的结果，而数据挖掘发现知识的过程需要先进行约束调整，再进行数据分析"]], "ans": "BD", "note": "A、C 都把两者说反了：狭义数据分析数据量相对可控、目标明确，重在描述已有数据间关系；数据挖掘面向大规模数据，重在预测未知。D 指出二者相辅相成，正确。"}, {"n": 4, "stem": "数据分析的流程包括(    )。", "opts": [["A", "需求分析"], ["B", "数据获取"], ["C", "数据预处理"], ["D", "分析与建模"], ["E", "模型评估与优化"], ["F", "部署"]], "ans": "ABCDEF", "note": "完整流程六步：需求分析→数据获取→数据预处理→分析与建模→模型评估与优化→部署，缺一不可。"}, {"n": 5, "stem": "数据分析的核心流程包括(    )。", "opts": [["A", "数据获取"], ["B", "数据预处理"], ["C", "分析与建模"], ["D", "模型评估与优化"]], "ans": "ABCD", "note": "核心四步：数据获取、数据预处理、分析与建模、模型评估与优化；需求分析和部署属于外围环节。"}, {"n": 6, "stem": "下列关于传统大数据和工业大数据说法错误的是(   )。", "opts": [["A", "工业大数据主要通过电商平台和社交平台等网络媒介采集浏览以及关系数据，时效性要求不高 ；传统大数据通过传感器、通信感知、过程工业实时数据库等，对数据实时性要求高"], ["B", "传统大数据的处理包括数据清洗和约简，去除大量不重要的垃圾数据；工业大数据以工业软件为基础，完成数据格式的转换; 更加注重数据处理后的数据质量，要求数据具有真实性、完整性和可靠性"], ["C", "工业大数据中数据之间关联性不大，存储自由；传统大数据中数据之间关联性强，存储复杂"], ["D", "传统大数据有通用的大数据分析算法，分析数据相关性，精度和可靠性要求不高；工业大数据分析、建模更为复杂，不同工业领域涉及到的分析方法差别很大，精度和可靠度要求相对高"]], "ans": "AC", "note": "A、C 把工业大数据与传统大数据的特征完全说反了：工业大数据来自传感器/实时数据库、时效要求高、数据间关联性强、存储复杂；传统（互联网）大数据来自平台、关联性弱、有通用算法且精度要求不高。B、D 表述正确。"}, {"n": 7, "stem": "Python数据分析常用的库包括(    )。", "opts": [["A", "numpy"], ["B", "pandas"], ["C", "matplotlib"], ["D", "seaborn"]], "ans": "ABCD", "note": "numpy（数值计算）、pandas（表格处理）、matplotlib（基础绘图）、seaborn（统计绘图）都是 Python 数据分析常用库。"}, {"n": 8, "stem": "jupyter  notebook的界面包括(    )单元和(    )单元。", "opts": [["A", "code"], ["B", "Markdown"], ["C", "编辑"], ["D", "菜单"]], "ans": "AB", "note": "Jupyter Notebook 单元格分为 Code 代码单元格和 Markdown 单元格。"}, {"n": 9, "stem": "下列选项中，表示DataFrame数据类型的是(    )。", "opts": [["A", "ndim"], ["B", "shape"], ["C", "size"], ["D", "dtype"]], "ans": "D", "note": "dtype 表示数据类型。"}, {"n": 10, "stem": "下列选项中，表示DataFrame维度的是(    )。", "opts": [["A", "ndim"], ["B", "shape"], ["C", "size"], ["D", "dtype"]], "ans": "A", "note": "ndim 表示维度（几维数组）。"}, {"n": 11, "stem": "下列选项中，表示DataFrame形状的是(    )。", "opts": [["A", "ndim"], ["B", "shape"], ["C", "size"], ["D", "dtype"]], "ans": "B", "note": "shape 表示形状，如 (行数, 列数)。"}, {"n": 12, "stem": "下列选项中，表示DataFrame元素个数的是(    )。", "opts": [["A", "ndim"], ["B", "shape"], ["C", "size"], ["D", "dtype"]], "ans": "C", "note": "size 表示元素总个数，等于 shape 各维相乘。"}, {"n": 13, "stem": "下列选项中，表示DataFrame每个元素大小的是(    )。", "opts": [["A", "ndim"], ["B", "shape"], ["C", "size"], ["D", "itemsize"]], "ans": "D", "note": "itemsize 表示每个元素占用的字节数。"}, {"n": 37, "stem": "pandas库中可以读取txt文件的函数有(      )。", "opts": [["A", "read_table()"], ["B", "read_txt()"], ["C", "read_csv()"], ["D", "read_excel()"]], "ans": "AC", "note": "read_table() 和 read_csv() 都能读 txt（read_csv 也可自定义 sep）。"}, {"n": 38, "stem": "pandas库中可以读取csv文件的函数有(      )。", "opts": [["A", "read_table()"], ["B", "read_txt()"], ["C", "read_csv()"], ["D", "read_excel()"]], "ans": "C", "note": "read_csv() 是读 CSV 的标准函数。read_table() 默认制表符分隔，需手动指定 sep 才能读 CSV。"}, {"n": 39, "stem": "pandas库中可以读取xls或xlsx文件的函数有(      )。", "opts": [["A", "read_table()"], ["B", "read_txt()"], ["C", "read_csv()"], ["D", "read_excel()"]], "ans": "D", "note": "read_excel() 读 xls/xlsx，需要安装 openpyxl（xlsx）或 xlrd（xls）。"}, {"n": 40, "stem": "pandas库中可以将DataFrame写入csv文件的函数有(      )。", "opts": [["A", "to_table()"], ["B", "to_txt()"], ["C", "to_csv()"], ["D", "to_excel()"]], "ans": "C", "note": "to_csv() 写 CSV。"}, {"n": 41, "stem": "pandas库中可以将DataFrame写入xls或xlsx文件的函数有(  )。", "opts": [["A", "to_table()"], ["B", "to_txt()"], ["C", "to_csv()"], ["D", "to_excel()"]], "ans": "D", "note": "to_excel() 写 xls/xlsx。"}, {"n": 42, "stem": "下列对DataFrame的常用属性说法错误的是(     )", "opts": [["A", "values可以获取元素"], ["B", "index可以查看索引情况"], ["C", "column可以查看DataFrame的列名"], ["D", "dtypes可查看各列的数据类型"]], "ans": "C", "note": "列名属性是 columns，写成 column 是错的。A values 获取元素值、B index 查看索引、D dtypes 查看各列类型都正确。"}, {"n": 43, "stem": "下列对DataFrame的常用属性说法正确的是(     )", "opts": [["A", "values可以获取元素"], ["B", "index可以查看索引情况"], ["C", "columns可以查看DataFrame的列名"], ["D", "dtype可查看各列的数据类型"]], "ans": "ABC", "note": "A、B、C 对；D 错在列类型要用 dtypes（复数），dtype 只能看单列/整体。"}, {"n": 44, "stem": "下列对DataFrame的常用属性说法正确的是(     )", "opts": [["A", "size可以获取元素个数"], ["B", "ndim可以获取维度"], ["C", "shape可以查看DataFrame的形状"], ["D", "T可以对DataFrame进行转置操作"]], "ans": "ABCD", "note": "size 元素个数、ndim 维度、shape 形状、T 转置，四个都正确。"}, {"n": 45, "stem": "下列关于pandas数据读/写的说法，正确的是(    )。", "opts": [["A", "read_csv()函数无法读取文本文档的数据"], ["B", "read_sql()函数能够读取所有数据库的数据"], ["C", "to_csv()方法能够将结构化数据写入CSV文件"], ["D", "to_csv()方法能够将结构化数据写入EXCEL文件"]], "ans": "C", "note": "to_csv() 只能写 CSV；read_csv() 可读文本；read_sql() 只能读 SQL 类数据库；to_csv 写不出 excel（要用 to_excel）。"}, {"n": 46, "stem": "删除DataFrame数据的方法是（        ）", "opts": [["A", "delete()"], ["B", "drop()"], ["C", "dropna()"], ["D", "dropdata()"]], "ans": "B", "note": "drop() 按标签删除行或列；dropna() 是删缺失值，delete 不是 DataFrame 方法。"}, {"n": 47, "stem": "DataFrame数据类型包括(     )。", "opts": [["A", "常数"], ["B", "数值型数据"], ["C", "类别型数据"], ["D", "时间序列数据"]], "ans": "BCD", "note": "DataFrame 列数据类型常见有数值型、类别型、时间序列数据；“常数”不是数据类型。"}, {"n": 48, "stem": "在pandas库中实现频数统计的方法为（     ）。", "opts": [["A", "mean()"], ["B", "sum()"], ["C", "max()"], ["D", "value_counts()"]], "ans": "D", "note": "value_counts() 做频数统计，mean/sum/max 是聚合计算。"}, {"n": 49, "stem": "pandas提供了（       ）函数，可以将与时间相关的字符串转换成为Timestamp类型。", "opts": [["A", "Timestamp()"], ["B", "Period()"], ["C", "to_datetime()"], ["D", "Timedelta()"]], "ans": "C", "note": "pd.to_datetime() 把时间字符串转成 Timestamp；Timestamp() 是单个时间戳对象。"}, {"n": 50, "stem": "针对DataFrame类型数据，常见的数据合并方法有(     )。", "opts": [["A", "堆叠合并"], ["B", "主键合并"], ["C", "重叠合并"], ["D", "嵌套合并"]], "ans": "ABC", "note": "DataFrame 常见合并：堆叠合并（concat）、主键合并（merge）、重叠合并（combine_first）；没有“嵌套合并”。"}, {"n": 51, "stem": "下列选项中，针对DataFrame类型数据可以进行堆叠合并的是(     )。", "opts": [["A", "concat()"], ["B", "merge()"], ["C", "hstack()"], ["D", "vstack()"]], "ans": "A", "note": "pd.concat() 堆叠合并。"}, {"n": 52, "stem": "下列选项中，针对DataFrame类型数据可以进行主键合并的是(     )。", "opts": [["A", "concat()"], ["B", "merge()"], ["C", "append()"], ["D", "combine_first()"]], "ans": "B", "note": "pd.merge() 按主键合并，类似 SQL join。"}, {"n": 53, "stem": "下列选项中，针对DataFrame类型数据可以进行重叠合并的是(     )。", "opts": [["A", "concat()"], ["B", "merge()"], ["C", "append()"], ["D", "combine_first()"]], "ans": "D", "note": "combine_first() 重叠合并，用一张表的值补另一张表的空。"}, {"n": 54, "stem": "依照轴的方向，堆叠合并可分为横向堆叠和纵向堆叠，当axis为（    ）时进行横向堆叠，当axis为（    ）时进行纵向堆叠。", "opts": [["A", "0"], ["B", "1"], ["C", "2"], ["D", "3"]], "ans": "BA", "note": "concat(axis=1) 横向堆叠（左右拼列），axis=0 纵向堆叠（上下拼行），所以依次填 1、0。"}, {"n": 55, "stem": "下列选项中，可以检测记录重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "B", "note": "检测两条记录是否重复用 equals() 方法比较；drop_duplicates 是处理，不是检测。"}, {"n": 56, "stem": "下列选项中，可以处理记录重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "C", "note": "drop_duplicates() 删除重复记录。"}, {"n": 57, "stem": "下列选项中，可以检测特征重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "AB", "note": "特征重复检测：数值型用 corr() 看相关系数是否为 1，类别型用 equals() 逐列比较。"}, {"n": 58, "stem": "下列选项中，可以处理特征重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "D", "note": "处理特征重复通常用 drop() 把冗余列删掉；drop_duplicates 默认按行去重。"}, {"n": 59, "stem": "下列选项中，可以检测数值型特征重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "A", "note": "数值型特征重复用 corr() 方法算相关矩阵，相关系数为 1 即重复。"}, {"n": 60, "stem": "下列选项中，可以检测类别型特征重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "B", "note": "类别型特征重复用 equals() 方法比较两列是否完全一致。"}, {"n": 61, "stem": "下列选项中，可以进行缺失值检测的是(     )。", "opts": [["A", "dropna()方法"], ["B", "fillna()方法"], ["C", "isnull()方法"], ["D", "notnull()方法"]], "ans": "CD", "note": "缺失值检测用 isnull()（True 为缺失）和 notnull()（True 为非缺失）；dropna/fillna 是处理。"}, {"n": 62, "stem": "下列选项中，可以进行非缺失值检测的是(     )。", "opts": [["A", "dropna()方法"], ["B", "fillna()方法"], ["C", "isnull()方法"], ["D", "notnull()方法"]], "ans": "D", "note": "notnull() 判断非缺失值。"}, {"n": 63, "stem": "下列选项中，可以进行缺失值检测的是(     )。", "opts": [["A", "isnull().sum()方法"], ["B", "notnull().sum()方法"], ["C", "isnull()方法"], ["D", "notnull()方法"]], "ans": "AC", "note": "isnull().sum() 直接统计每列缺失值个数，isnull() 逐元素判断，都属于缺失值检测；notnull().sum() 统计的是非缺失个数。"}, {"n": 64, "stem": "下列选项中，可以进行缺失值删除的是(     )。", "opts": [["A", "dropna()方法"], ["B", "fillna()方法"], ["C", "isnull()方法"], ["D", "notnull()方法"]], "ans": "A", "note": "dropna() 删除含缺失值的行/列。"}, {"n": 65, "stem": "下列选项中，可以进行缺失值替换的是(     )。", "opts": [["A", "dropna()方法"], ["B", "fillna()方法"], ["C", "isnull()方法"], ["D", "notnull()方法"]], "ans": "B", "note": "fillna() 填补替换缺失值。"}, {"n": 66, "stem": "下列选项中，可以处理缺失值的方法有(     )。", "opts": [["A", "删除法"], ["B", "替换法"], ["C", "画图法"], ["D", "特征观察法"]], "ans": "AB", "note": "处理缺失值两类方法：删除法（dropna）和替换法（fillna/插值）；画图法、特征观察法用于看异常值或观察数据。"}, {"n": 67, "stem": "针对dropna函数，以下(     )参数表示是否在原表上进行操作。取值为true时，原表数据会被删除。", "opts": [["A", "axis"], ["B", "how"], ["C", "subset"], ["D", "inplace"]], "ans": "D", "note": "inplace=True 表示在原表上直接修改。"}, {"n": 68, "stem": "针对dropna函数，以下(     )参数表示轴向，0为删除观测记录（行），1为删除特征（列）。", "opts": [["A", "axis"], ["B", "how"], ["C", "subset"], ["D", "inplace"]], "ans": "A", "note": "axis 是轴向，0 按行删（删观测记录），1 按列删（删特征）。"}, {"n": 69, "stem": "当缺失值所在特征为数值型时，通常利用其（        ）等描述其集中趋势的统计量来代替缺失值。", "opts": [["A", "均值"], ["B", "中位数"], ["C", "众数"], ["D", "最大值或最小值"]], "ans": "AB", "note": "数值型缺失值用均值或中位数这类集中趋势统计量填补（分布偏斜时用中位数更稳）。"}, {"n": 70, "stem": "当缺失值所在特征为类别型时，通常利用其（        ）等描述其集中趋势的统计量来代替缺失值。", "opts": [["A", "均值"], ["B", "中位数"], ["C", "众数"], ["D", "最大值或最小值"]], "ans": "C", "note": "类别型特征用众数填补。"}, {"n": 71, "stem": "针对fillna函数，以下(     )参数表示用于替换缺失值的值。", "opts": [["A", "value"], ["B", "method"], ["C", "axis"], ["D", "inplace"]], "ans": "A", "note": "value 参数指定用来替换缺失值的具体值。"}, {"n": 72, "stem": "针对fillna函数，以下(     )参数表示填补缺失值的方式。当取值为“backfilll”或“bfill”时表示使用下一个非缺失值来填补缺失值；当取值为“pad”或“ffill”时表示使用上一个非缺失值来填补缺失值。", "opts": [["A", "value"], ["B", "method"], ["C", "axis"], ["D", "inplace"]], "ans": "B", "note": "method 参数指定填补方式，bfill/backfill 用下一个非缺失值，ffill/pad 用上一个。"}, {"n": 73, "stem": "下列选项中，可以检测异常值的方法有(     )。", "opts": [["A", "3σ原则"], ["B", "箱线图"], ["C", "画图法"], ["D", "特征观察法"]], "ans": "AB", "note": "异常值检测常用 3σ 原则（正态分布）和箱线图（四分位距）；画图法和特征观察法只是辅助看数据。"}, {"n": 74, "stem": "数据标准化的方法有(     )。", "opts": [["A", "离差标准化（利用max和min）"], ["B", "标准差标准化（利用mean和std）"], ["C", "小数定标标准化（通过移动小数点位置）"], ["D", "特征观察法 （使用describe函数）"]], "ans": "ABC", "note": "三种标准化：离差标准化（min-max）、标准差标准化（z-score）、小数定标标准化；特征观察法不是标准化。"}, {"n": 75, "stem": "关于数据标准化方法说法正确的有(     )。", "opts": [["A", "离差标准化方法简单，便于理解，标准化后的数据限定在[0,1]区间内"], ["B", "标准差标准化受数据分布的影响较小"], ["C", "小数定标标准化方法的适用范围广，并且受数据分布的影响较小"], ["D", "三种标准化方法各有优势，可根据实际数据情况进行选择"]], "ans": "ABCD", "note": "离差标准化结果落在 [0,1]；标准差标准化受分布影响小；小数定标适用广、受分布影响小；实际按数据特点选择。四个都对。"}, {"n": 76, "stem": "哑变量处理指的是(     )。", "opts": [["A", "将类别型数据转换为数值型数据"], ["B", "将数值型数据转换为类别型数据"], ["C", "将整数转换为小数"], ["D", "将小数转换为整数"]], "ans": "A", "note": "哑变量处理（独热编码）把类别型数据转成 0/1 的数值型数据。"}, {"n": 77, "stem": "下列选项中，可以进行哑变量处理的函数是(     )。", "opts": [["A", "get_cut函数"], ["B", "cut函数"], ["C", "get_dummies函数"], ["D", "dummies函数"]], "ans": "C", "note": "pd.get_dummies() 做哑变量处理。"}, {"n": 78, "stem": "离散化指的是(     )。", "opts": [["A", "将类别型数据转换为数值型数据"], ["B", "将数值型数据转换为类别型数据"], ["C", "将整数转换为小数"], ["D", "将小数转换为整数"]], "ans": "B", "note": "离散化（分箱）把连续数值型数据切成类别型数据。"}, {"n": 79, "stem": "下列关于绘图的标准流程，说法正确的是(        )。", "opts": [["A", "绘图之间可以先创建画布，也可以不创建画布。此步骤可以忽略"], ["B", "添加图例必须在绘制图形之后进行"], ["C", "绘图流程的最后部分是保存和显示图形"], ["D", "添加标题、坐标轴标签、绘制图像等步骤没有先后顺序"]], "ans": "ABC", "note": "画布可以不创建直接画（pyplot 自动建）；图例要在绘制之后加；最后保存显示。D 错，添加标题、坐标标签等步骤是有顺序的。"}, {"n": 80, "stem": "基本绘图的标准流程包括(        )。", "opts": [["A", "创建画布与子图"], ["B", "添加画布内容"], ["C", "保存和显示图形"], ["D", "给图形上色"]], "ans": "ABC", "note": "基本流程：创建画布与子图→添加画布内容（绘图、标题、图例、刻度等）→保存和显示图形；“给图形上色”不是流程步骤。"}, {"n": 81, "stem": "pyplot使用rc配置文件来自定义图形的各种默认属性，用于修改线条上点的大小的rc参数名称是(    )。", "opts": [["A", "lines.linewidth"], ["B", "lines.marksize"], ["C", "lines.linestyle"], ["D", "lines.marker"]], "ans": "B", "note": "lines.markersize 控制点的大小。"}, {"n": 82, "stem": "pyplot使用rc配置文件来自定义图形的各种默认属性，用于修改线条宽度的rc参数名称是(    )。", "opts": [["A", "lines.linewidth"], ["B", "lines.marksize"], ["C", "lines.linestyle"], ["D", "lines.marker"]], "ans": "A", "note": "lines.linewidth 控制线宽。"}, {"n": 83, "stem": "pyplot使用rc配置文件来自定义图形的各种默认属性，用于修改线条样式的rc参数名称是(    )。", "opts": [["A", "lines.linewidth"], ["B", "lines.marksize"], ["C", "lines.linestyle"], ["D", "lines.marker"]], "ans": "C", "note": "lines.linestyle 控制线型（实线、虚线等）。"}, {"n": 84, "stem": "pyplot使用rc配置文件来自定义图形的各种默认属性，用于修改线条上点的形状的rc参数名称是(    )。", "opts": [["A", "lines.linewidth"], ["B", "lines.marksize"], ["C", "lines.linestyle"], ["D", "lines.marker"]], "ans": "D", "note": "lines.marker 控制点的形状（圆点、方块、三角等）。"}, {"n": 85, "stem": "下列代码中，能够为图形添加图例的是(    )。", "opts": [["A", "plt.xticks([0,1,2,3,4])"], ["B", "plt.plot(x,y)"], ["C", "plt.title(‘散点图’)"], ["D", "plt.legend(‘y = cosx’)"]], "ans": "D", "note": "plt.legend() 添加图例。"}, {"n": 86, "stem": "下列代码中，能够为图形添加标题的是(    )。", "opts": [["A", "plt.xticks([0,1,2,3,4])"], ["B", "plt.plot(x,y)"], ["C", "plt.title(‘散点图’)"], ["D", "plt.legend(‘y = cosx’)"]], "ans": "C", "note": "plt.title() 添加标题。"}, {"n": 87, "stem": "下列代码中，能够为绘制图形的是(    )。", "opts": [["A", "plt.xticks([0,1,2,3,4])"], ["B", "plt.plot(x,y)"], ["C", "plt.title(‘散点图’)"], ["D", "plt.legend(‘y = cosx’)"]], "ans": "B", "note": "plt.plot(x,y) 绘制图形。"}, {"n": 88, "stem": "下列代码中，能够为图形添加x轴刻度位置的是(    )。", "opts": [["A", "plt.xticks([0,1,2,3,4])"], ["B", "plt.plot(x,y)"], ["C", "plt.title(‘散点图’)"], ["D", "plt.legend(‘y = cosx’)"]], "ans": "A", "note": "plt.xticks() 设置 x 轴刻度位置。"}, {"n": 89, "stem": "下列图形，常用于分析个分组数据在总数据中所占比例的是(    )。", "opts": [["A", "折线图"], ["B", "柱形图"], ["C", "饼图"], ["D", "箱线图"], ["E", "散点图"]], "ans": "C", "note": "饼图用于显示各部分在总体中所占比例。"}, {"n": 90, "stem": "下列图形，以一个特征为横坐标，以另一个特征为纵坐标，利用坐标点（散点）的分布形态反映特征间的统计关系的是(    )。", "opts": [["A", "折线图"], ["B", "柱形图"], ["C", "饼图"], ["D", "箱线图"], ["E", "散点图"]], "ans": "E", "note": "散点图以一个特征为横坐标、另一个为纵坐标，看散点分布反映特征间统计关系。"}, {"n": 91, "stem": "下列图形，常用于显示一段时间内的数据变化或显示各项之间的比较情况的是(    )。", "opts": [["A", "折线图"], ["B", "柱形图"], ["C", "饼图"], ["D", "箱线图"], ["E", "散点图"]], "ans": "B", "note": "柱形图常用于显示一段时间内的数据变化或各项之间的比较。"}, {"n": 92, "stem": "下列图形，查看因变量y随着自变量x改变的趋势，显示数量的差异和增长趋势的变化的是(    )。", "opts": [["A", "折线图"], ["B", "柱形图"], ["C", "饼图"], ["D", "箱线图"], ["E", "散点图"]], "ans": "A", "note": "折线图看因变量 y 随自变量 x 变化的趋势。"}, {"n": 93, "stem": "下列说法不正确的是(     )。", "opts": [["A", "散点图可以用于查看数据中的离群值"], ["B", "折线图可以用于查看数据的数量差异和变化趋势"], ["C", "柱形图可以用于查看整体数据的数量分布"], ["D", "箱线图可以用于查看特征间的相关关系"]], "ans": "D", "note": "箱线图用来看数据的分散程度、中位数和异常值，不是看特征间相关关系（那是散点图/相关矩阵）。"}, {"n": 94, "stem": "下列有关seaborn库的说法中，正确的是(      )", "opts": [["A", "使用despine函数可以设置图形的边框"], ["B", "使用set_context函数可以设置主题样式"], ["C", "在seaborn库的主题样式中，darkgrid表示黑色背景"], ["D", "seaborn库是Matplotlib库的替代者"]], "ans": "A", "note": "despine() 用来去掉图的上、右等边框，正确。B 错，set_style 设主题样式，set_context 是缩放绘图元素；C 错，darkgrid 是灰底配白色网格线；D 错，seaborn 基于 matplotlib，不是替代。"}, {"n": 95, "stem": "HLS颜色空间中的L表示的是(     )", "opts": [["A", "亮度"], ["B", "色调"], ["C", "饱和度"], ["D", "空间大小"]], "ans": "A", "note": "HLS 中 L 是 Lightness，亮度。"}, {"n": 96, "stem": "HLS颜色空间中的H表示的是(     )", "opts": [["A", "亮度"], ["B", "色调"], ["C", "饱和度"], ["D", "空间大小"]], "ans": "B", "note": "H 是 Hue，色调。"}, {"n": 97, "stem": "HLS颜色空间中的S表示的是(     )", "opts": [["A", "亮度"], ["B", "色调"], ["C", "饱和度"], ["D", "空间大小"]], "ans": "C", "note": "S 是 Saturation，饱和度。"}, {"n": 98, "stem": "关于python中输入文件路径时，字符串中“\\”符号有转义的含义，解决该问题的方法有(      )。", "opts": [["A", "在路径前面加r，即保持字符原始值的意思"], ["B", "将“\\”替换为“\\\\”"], ["C", "将“\\”替换为“/”"], ["D", "直接输入文件路径即可，无需转换"]], "ans": "ABC", "note": "三种写法都行：路径前加 r 用原始字符串、反斜杠写成双反斜杠、改用正斜杠。D 错，直接写会被当转义字符。"}, {"n": 99, "stem": "下列关于数据分析的说法，正确的是(      )。", "opts": [["A", "模型优化步骤可以与数据分析和建模步骤同步进行"], ["B", "数据分析中，最核心的步骤是数据分析和建模"], ["C", "数据分析时只能够使用数值型数据"], ["D", "广义的数据分析包括侠义数据分析和数据挖掘"]], "ans": "BD", "note": "B 对，核心步骤是分析与建模；D 对，广义数据分析＝狭义数据分析＋数据挖掘。A 错，优化在建模评估之后；C 错，文本、时间、类别数据也能分析。"}, {"n": 100, "stem": "以下不属于数据挖掘常用算法的是（）", "opts": [["A", "分类与回归"], ["B", "聚类"], ["C", "关联规则"], ["D", "数理统计"]], "ans": "D", "note": "数据挖掘常用算法是分类与回归、聚类、关联规则；数理统计是数据分析的基础方法，不属于数据挖掘算法。"}, {"n": 101, "stem": "下列关于数据预处理的说法，正确的是(      )。", "opts": [["A", "数据预处理可以改善数据质量"], ["B", "数据预处理包括数据合并、数据清洗、数据标准化、数据变换"], ["C", "数据清洗包括重复值处理、缺失值处理、异常值处理"], ["D", "数据预处理不包括数据离散化"]], "ans": "ABC", "note": "数据预处理包括数据合并、清洗、标准化、变换，目的是提高数据质量；D 错，离散化属于数据变换，是预处理的一部分。"}, {"n": 102, "stem": "下列关于数据挖掘的通用流程，正确的是(      )。", "opts": [["A", "数据挖掘的通用流程主要包括目标分析、数据采集、数据质量审查、数据预处理、分析与建模、模型评价"], ["B", "分类与回归模型、 聚类分析模型的评价方法是相同的"], ["C", "数据挖掘的通用流程中，目标分析是有意义的，主要提取特定的目标数据"], ["D", "数据挖掘不同于数据统计分析，前者侧重于挖掘隐含信息，是未知的；后者侧重于得到一些数理统计量，是确定的"]], "ans": "AD", "note": "A 是通用流程的正确描述；D 对，数据挖掘找未知隐含信息，统计分析得确定的统计量。B 错，分类回归看准确率等，聚类看类内类间相似度等，评价方法不同；C 错，目标分析是明确分析目标，不是提取目标数据。"}, {"n": 103, "stem": "下列关于数据一致性校验的说法，正确的是(      )。", "opts": [["A", "一致性校验包含时间校验和字段信息校验"], ["B", "一致性校验是最好的校验方法"], ["C", "一致性校验是唯一的校验方法"], ["D", "一致性校验主要用于数据预处理"]], "ans": "A", "note": "一致性校验包括时间戳校验和字段信息校验；但它是校验方法之一，不是唯一也不是“最好”（B、C 绝对化错误）；校验本身是独立环节，不限定在预处理（D 表述不准确）。"}], "tf": [{"n": 12, "stem": "DataFrame是pandas中的一个表格型的数据结构，包含有一组有序的列，每列可以是不同的值类型（数值、字符串、布尔型等），DataFrame既有行索引也有列索引，可以被看做是由Series组成的字典。", "ans": "对", "note": "DataFrame 是有序的列集合，列可为不同类型，有行索引列索引，可看作 Series 组成的字典。"}, {"n": 13, "stem": "loc()和iloc()函数都可以实现对DataFrame切片。loc()方法接收的必须是行索引和列索引的位置。", "ans": "错", "note": "loc() 接收的是标签（索引名称），iloc() 接收的才是位置。"}, {"n": 14, "stem": "更改DataFrame中的数据的原理是：将需要修改的数据提取出来，重新赋值为新的数据。", "ans": "对", "note": "定位后重新赋值即可修改。"}, {"n": 15, "stem": "为DataFrame添加一列只需要新建一个列索引，并对该索引下的数据进行赋值操作即可", "ans": "对", "note": "data['新列'] = 值 即可新增一列。"}, {"n": 16, "stem": "类别型特征的描述性统计主要包括了计算数值型数据的最小值、均值、中位数、最大值、四分位数、极差、标准差、方差、协方差和变异系数等。", "ans": "错", "note": "最小值、均值、中位数、标准差等是数值型特征的描述性统计，类别型看频数、众数、类别数。"}, {"n": 17, "stem": "描述数值型特征的分布状况，可以使用频数统计。", "ans": "错", "note": "数值型特征看 describe() 的分布统计量，频数统计用于类别型特征。"}, {"n": 18, "stem": "使用np.mean()函数可以得到数值型数据的均值。", "ans": "对", "note": "np.mean() 求均值。"}, {"n": 19, "stem": "使用describe方法既可以对数值型数据，也可以对类别型数据进行描述性统计，只是产生的结果不同。", "ans": "对", "note": "describe() 对数值型输出均值标准差四分位数，对类别型输出 count/unique/top/freq，结果不同。"}, {"n": 20, "stem": "通过合并数据可以丰富数据，有利于发现更多有价值的信息。通过不同的合并方式可以将关联的数据信息合并到一张表中", "ans": "对", "note": "合并数据能让信息更丰富；不同合并方式把关联信息拼到一张表。"}, {"n": 21, "stem": "堆叠合并，即通过一个或多个键将两个数据集的行连接起来，类似于SQL中的join。针对两张包含不同特征的表，将根据某几个特征一一对应拼接起来，合并后数据的列数为两个原数据的列数和减去连接键的数量。", "ans": "错", "note": "描述的是主键合并（merge、类似 SQL join）；堆叠合并是 concat 按行或列拼接。"}, {"n": 22, "stem": "pandas提供了将与时间相关的字符串转换为timestamp类型的函数是to_datetime()。", "ans": "对", "note": "pd.to_datetime() 转 Timestamp。"}, {"n": 23, "stem": "针对特征重复的情况，需对每个特征（列）的数据进行比对，找出重复值。可以利用特征间的相似度函数corr()判断是否重复，如果相似度为1则重复。", "ans": "对", "note": "数值特征用 corr() 算相似度，为 1 则重复。"}, {"n": 24, "stem": "检测特征重复的相似度矩阵，其对角线上的元素全部为1，以对角线为轴对称。", "ans": "对", "note": "相关矩阵对角线为 1，且对称。"}, {"n": 25, "stem": "dropna函数中，参数how表示删除的形式，当取值为all时，表示只要有缺失值存在就执行删除操作；当取值为any时，表示当且仅当全部为缺失值时才执行删除操作。", "ans": "错", "note": "how=all 表示该行/列全部缺失才删，how=any 表示只要有缺失就删，说反了。"}, {"n": 26, "stem": "fillna函数中，当method取值为“backfilll”或“bfill”时表示使用上一个非缺失值来填补缺失值；当取值为“pad”或“ffill”时表示使用下一个非缺失值来填补缺失值。", "ans": "错", "note": "bfill/backfill 用下一个非缺失值填，ffill/pad 用上一个，说反了。"}, {"n": 27, "stem": "3σ原则仅适用于对正态或近似正态分布的样本数据进行处理。", "ans": "对", "note": "3σ 原则基于正态分布假设，只适用于正态或近似正态的数据。"}, {"n": 28, "stem": "3σ原则仅适用于数值型数据。", "ans": "对", "note": "3σ 要算均值和标准差，只适用于数值型数据。"}, {"n": 29, "stem": "标准差标准化的缺点：若数值集中某个数值很大，则规范化后各其余值会接近于0，并且将会相差不大。", "ans": "错", "note": "“某个数值很大导致其余值接近 0”——这是小数定标标准化的缺点，不是标准差标准化。"}, {"n": 30, "stem": "离差标准化是对原始数据的一种线性变换，结果是将原始数据的数值映射到[0,1]区间。", "ans": "对", "note": "离差标准化 (x-min)/(max-min)，线性映射到 [0,1]。"}, {"n": 31, "stem": "小数定标标准化通过移动数据的小数位数，将数据映射到区间[-1,1]，移动的小数位数取决于数据绝对值的最大值。", "ans": "对", "note": "小数定标除以 10^k，k 由绝对值最大值决定，结果落在 [-1,1]。"}, {"n": 32, "stem": "可以通过plt.rcParams[‘axes.unicode_minus’] = false设置绘图时的字体，使图形可以正常显示中文。", "ans": "错", "note": "axes.unicode_minus 是控制负号显示，设字体要改 plt.rcParams['font.sans-serif']。"}, {"n": 33, "stem": "可以通过plt.rcParams[‘font.sans-serif’]解决坐标轴部分字符无法显示的问题。", "ans": "对", "note": "font.sans-serif 指定中文字体（如 SimHei），解决中文和部分字符显示成方框的问题。"}], "code": [{"n": 1, "stem": "1、某公司人事工作人员为了对来聘人员信息进行分析，以聘用适合计算机岗位的人员，调用了计算机岗位来聘人员信息表（hr_job.xls），部分数据如下图所示。经观察发现，数据存在缺失值等异常数据，因此需要对数据进行预处理，其主要步骤如下：（10分）\n应聘人员ID\n性别\n相关经验\n教育水平\n工作次数\n1\n男\n有\n大学\n14\n2\n男\n无\n大学\n15\n3\n\n无\n大学\n5\n4\n\n无\n大学\n\n5\n男\n有\n硕士\n9\n（1） 计算机岗位来聘人员信息表存放在D盘“info”文件夹中，请使用相应函数读取数据（2分）\n（2） 将类别型数据中的缺失值填补为“未知”；（2分）\n（3） 将数值型缺失值填补为其对应特征的均值；（3分）\n（4） 对所有分类数据进行哑变量处理。（3分）", "code": "# -*- coding: utf-8 -*-\nimport pandas as pd\n\n# (1) 读取 hr_job.xls（第一次读 xls 要装 xlrd）\ndata = pd.read_excel(r\"D:/info/hr_job.xls\")\n\n# (2) 类别型缺失值填补为“未知”\ncate_cols = data.select_dtypes(include=\"object\").columns   # 性别、相关经验、教育水平\ndata[cate_cols] = data[cate_cols].fillna(\"未知\")\n\n# (3) 数值型缺失值用该列均值填补\nnum_cols = data.select_dtypes(include=\"number\").columns    # ID、工作次数等\ndata[num_cols] = data[num_cols].fillna(data[num_cols].mean())\n\n# (4) 对所有分类列做哑变量处理（一列拆成多个 0/1 列）\ndata = pd.get_dummies(data, columns=list(cate_cols))\nprint(data.head())"}, {"n": 2, "stem": "2、随着我国经济的不断发展，大多数年轻人会前往一线城市谋求发展。我国省份人口数据表记录了部分省份的相关信息，主要包括所在省份、2020年人口数据和2019年人口数据，其中部分数据如下表所示：\n省份\n2020年人口数（万人）\n2019年人口数（万人）\n河北省\n7461\n7447\n陕西省\n3942\n3497\n辽宁省\n4259\n4277\n吉林省\n2407\n2448\n（1） 数据存放在C盘根目录下，读取“中国省份人口数据.csv”文件（2分）\n（2） 查看上述文件的（行）索引、列名、数据类型；（3分）\n（3） 使用describe方法对文件中的人口特征进行描述性统计；（2分）\n（2）   使用sum函数对文件中人口特征求和并计算总人口增长数。（3分）", "code": "# -*- coding: utf-8 -*-\nimport pandas as pd\n\n# (1) 读取 C 盘根目录下的人口数据\ndata = pd.read_csv(r\"C:/中国省份人口数据.csv\")\n\n# (2) 查看行索引、列名、数据类型\nprint(data.index)      # 行索引\nprint(data.columns)    # 列名\nprint(data.dtypes)     # 各列数据类型\n\n# (3) describe() 做描述性统计\nprint(data.describe())\n\n# (4) sum() 求和并算总人口增长数\ns2020 = data[\"2020年人口数（万人）\"].sum()\ns2019 = data[\"2019年人口数（万人）\"].sum()\nprint(\"2020总人口:\", s2020, \"2019总人口:\", s2019)\nprint(\"总人口增长数:\", s2020 - s2019)"}, {"n": 3, "stem": "3、某表格数据存储在excel文件中，部分数据如下：（10分）\n\n\n\n\n\n（1）    读取上述文件，并赋值给变量data,若查看上图所示DataFrame数据结构中的部分数据，有几种方法？（1分）\n（2）    使用上述查看方法，编写代码：查看上述数据表中，行索引为28-36、“犯罪率”与“居住面积占比”两列的数据。（9分）", "code": "# (1) 读取 excel 并查看部分数据，常用有这几种方法：\nimport pandas as pd\ndata = pd.read_excel(\"data.xlsx\")\ndata.head()          # 默认前 5 行\ndata.head(10)        # 前 10 行\ndata.tail()          # 后 5 行\ndata.sample(5)       # 随机 5 行\ndata.iloc[:5]        # 切片查看前 5 行\ndata.loc[28:36]      # 按标签查 28~36 行\n\n# (2) 查看行索引 28-36、列名为“犯罪率”和“居住面积占比”的数据\n#     loc 按行标签和列名取，索引用切片，列名用列表\ndata.loc[28:36, [\"犯罪率\", \"居住面积占比\"]]"}, {"n": 4, "stem": "4、某企业有湖南省的物流信息表，该信息表记录的是湖南省的物流业务信息，包括发货数量、发货金额、发货净重等200多条数据。经观察发现，数据中存在缺失值等数据需要对数据进行预处理，具体步骤如下：（10分）\n（1）查看数据中是否存在重复值。如存在，则做删除处理。\n（2）数据中“”列数据存在过多缺失值，做删除处理。\n（3）按数据类型对数据进行拆分，拆分为lisan_data（离散型数据）、lianxu_data（连续型数据）、time_data（时间类型数据）\n（4）对连续型数据以均值填充，对离散型数据以众数填充。", "code": "# -*- coding: utf-8 -*-\nimport pandas as pd\n\ndata = pd.read_excel(\"湖南省物流信息.xlsx\")\n\n# (1) 查看重复值，有就删\nprint(\"重复记录数:\", data.duplicated().sum())\ndata = data.drop_duplicates().reset_index(drop=True)\n\n# (2) 把缺失值过多的列删掉（缺失比例超过一半的列；题中该列列名未显示，用比例自动识别）\nna_rate = data.isnull().mean()\ndrop_cols = na_rate[na_rate > 0.5].index\ndata = data.drop(columns=drop_cols)\n\n# (3) 按数据类型拆成离散型、连续型、时间型\nlisan_data = data.select_dtypes(include=\"object\")        # 离散/类别型\nlianxu_data = data.select_dtypes(include=\"number\")       # 连续型（数值型）\ntime_data = data.select_dtypes(include=\"datetime\")       # 时间类型\n# 如果时间列还是字符串，先转一下：\n# data[\"时间列\"] = pd.to_datetime(data[\"时间列\"])\n# time_data = data.select_dtypes(include=[\"datetime\", \"datetimetz\"])\n\n# (4) 连续型用均值填充，离散型用众数填充\nlianxu_data = lianxu_data.fillna(lianxu_data.mean())\nlisan_data = lisan_data.fillna(lisan_data.mode().iloc[0])"}]};
-const MC = DATA.mc.map(q => ({...q, id:'M'+q.n, type:'mc'}));
-const TF = DATA.tf.map(q => ({...q, id:'T'+q.n, type:'tf', opts:[['对','对'],['错','错']]}));
-const ALL = MC.concat(TF);
+<nav class="tabbar" id="tabbar">
+  <button data-tab="quiz" class="on"><i>✎</i>刷题</button>
+  <button data-tab="wrong"><i>★</i>错题集</button>
+  <button data-tab="banks"><i>≡</i>题库</button>
+  <button data-tab="code"><i>&lt;/&gt;</i>简答</button>
+</nav>
 
-let order = ALL.map((_,i)=>i);
-let shuffled = false;
-let idx = 0;
-let sel = new Set();
-let submitted = false;
-let right = 0, done = 0, wrongList = [];
-let started = {}; // id -> {sel, ok}
-let picks = {};   // id -> Set 当前选中项
-const KEY = 'gwds-quiz-v1';
-function saveState(){
-  try{
-    const pk = {}; for(const k in picks) pk[k] = Array.from(picks[k]);
-    localStorage.setItem(KEY, JSON.stringify({order, idx, right, done, shuffled, started, picks: pk}));
-  }catch(e){}
+<script>
+const BUILTIN = {"name": "工业互联网数据分析", "mc": [{"n": 1, "stem": "下列关于数据分析说法正确的是(   )。", "opts": [["A", "数据分析是数学、统计学理论结合科学的统计分析方法"], ["B", "数学分析方法侧重于数量关系，解决定量化问题，依赖于计算机进行逻辑计算"], ["C", "统计学分析方法侧重于解释数据之间潜在的规律和趋势，对数据进行推断统计，依赖于excel和python等软件进行建模处理"], ["D", "数据分析是大数据分析方法"]], "ans": "ABC", "note": "数据分析＝数学/统计学理论＋分析方法；数学分析方法偏数量关系、定量计算，统计学分析方法偏推断和规律解释，两者都依赖软件工具。D 错，数据分析不限于大数据，小数据同样可以做。"}, {"n": 2, "stem": "下列关于数据分析概念正确的是(   )。", "opts": [["A", "数据分析包括狭义的数据分析和数据挖掘"], ["B", "数据分析又称为广义的数据分析"], ["C", "狭义数据分析是指根据分析目的，采用对比分析、分组分析、交叉分析和回归分析等分析方法，对收集的数据进行处理与分析，提取有价值的信息，发挥数据的作用，得到一个特征统计量结果的过程"], ["D", "数据挖掘（Data Mining,DM）是指从海量的数据中通过相关的算法/模型发现隐藏在数据中的规律和知识的过程"]], "ans": "ABCD", "note": "广义的数据分析＝狭义数据分析＋数据挖掘；狭义偏描述与统计，有明确目标；数据挖掘从海量数据中用算法/模型发掘未知规律。B 的说法是教材里“数据分析又称广义数据分析”的常见表述。"}, {"n": 3, "stem": "下列关于狭义的数据分析和数据挖掘的区别和联系说法正确的是(   )。", "opts": [["A", "数据分析处理的是海量的数据，数据量极大；而数据挖掘处理的数据量不一定很大"], ["B", "数据分析往往有比较明确的目标；而数据挖掘所发现的内容往往是未知的，需要通过数据挖掘方法发现隐藏在数据中的有价值的信息及知识"], ["C", "数据挖掘着重于展现数据间的关系；而数据分析可以通过现有的数据并结合数据模型对未知的情况进行预测和估计"], ["D", "数据分析与数据挖掘联系紧密、相辅相成，数据分析的结果需要进一步挖掘才能得到更有价值的结果，而数据挖掘发现知识的过程需要先进行约束调整，再进行数据分析"]], "ans": "BD", "note": "A、C 都把两者说反了：狭义数据分析数据量相对可控、目标明确，重在描述已有数据间关系；数据挖掘面向大规模数据，重在预测未知。D 指出二者相辅相成，正确。"}, {"n": 4, "stem": "数据分析的流程包括(    )。", "opts": [["A", "需求分析"], ["B", "数据获取"], ["C", "数据预处理"], ["D", "分析与建模"], ["E", "模型评估与优化"], ["F", "部署"]], "ans": "ABCDEF", "note": "完整流程六步：需求分析→数据获取→数据预处理→分析与建模→模型评估与优化→部署，缺一不可。"}, {"n": 5, "stem": "数据分析的核心流程包括(    )。", "opts": [["A", "数据获取"], ["B", "数据预处理"], ["C", "分析与建模"], ["D", "模型评估与优化"]], "ans": "ABCD", "note": "核心四步：数据获取、数据预处理、分析与建模、模型评估与优化；需求分析和部署属于外围环节。"}, {"n": 6, "stem": "下列关于传统大数据和工业大数据说法错误的是(   )。", "opts": [["A", "工业大数据主要通过电商平台和社交平台等网络媒介采集浏览以及关系数据，时效性要求不高 ；传统大数据通过传感器、通信感知、过程工业实时数据库等，对数据实时性要求高"], ["B", "传统大数据的处理包括数据清洗和约简，去除大量不重要的垃圾数据；工业大数据以工业软件为基础，完成数据格式的转换; 更加注重数据处理后的数据质量，要求数据具有真实性、完整性和可靠性"], ["C", "工业大数据中数据之间关联性不大，存储自由；传统大数据中数据之间关联性强，存储复杂"], ["D", "传统大数据有通用的大数据分析算法，分析数据相关性，精度和可靠性要求不高；工业大数据分析、建模更为复杂，不同工业领域涉及到的分析方法差别很大，精度和可靠度要求相对高"]], "ans": "AC", "note": "A、C 把工业大数据与传统大数据的特征完全说反了：工业大数据来自传感器/实时数据库、时效要求高、数据间关联性强、存储复杂；传统（互联网）大数据来自平台、关联性弱、有通用算法且精度要求不高。B、D 表述正确。"}, {"n": 7, "stem": "Python数据分析常用的库包括(    )。", "opts": [["A", "numpy"], ["B", "pandas"], ["C", "matplotlib"], ["D", "seaborn"]], "ans": "ABCD", "note": "numpy（数值计算）、pandas（表格处理）、matplotlib（基础绘图）、seaborn（统计绘图）都是 Python 数据分析常用库。"}, {"n": 8, "stem": "jupyter  notebook的界面包括(    )单元和(    )单元。", "opts": [["A", "code"], ["B", "Markdown"], ["C", "编辑"], ["D", "菜单"]], "ans": "AB", "note": "Jupyter Notebook 单元格分为 Code 代码单元格和 Markdown 单元格。"}, {"n": 9, "stem": "下列选项中，表示DataFrame数据类型的是(    )。", "opts": [["A", "ndim"], ["B", "shape"], ["C", "size"], ["D", "dtype"]], "ans": "D", "note": "dtype 表示数据类型。"}, {"n": 10, "stem": "下列选项中，表示DataFrame维度的是(    )。", "opts": [["A", "ndim"], ["B", "shape"], ["C", "size"], ["D", "dtype"]], "ans": "A", "note": "ndim 表示维度（几维数组）。"}, {"n": 11, "stem": "下列选项中，表示DataFrame形状的是(    )。", "opts": [["A", "ndim"], ["B", "shape"], ["C", "size"], ["D", "dtype"]], "ans": "B", "note": "shape 表示形状，如 (行数, 列数)。"}, {"n": 12, "stem": "下列选项中，表示DataFrame元素个数的是(    )。", "opts": [["A", "ndim"], ["B", "shape"], ["C", "size"], ["D", "dtype"]], "ans": "C", "note": "size 表示元素总个数，等于 shape 各维相乘。"}, {"n": 13, "stem": "下列选项中，表示DataFrame每个元素大小的是(    )。", "opts": [["A", "ndim"], ["B", "shape"], ["C", "size"], ["D", "itemsize"]], "ans": "D", "note": "itemsize 表示每个元素占用的字节数。"}, {"n": 37, "stem": "pandas库中可以读取txt文件的函数有(      )。", "opts": [["A", "read_table()"], ["B", "read_txt()"], ["C", "read_csv()"], ["D", "read_excel()"]], "ans": "AC", "note": "read_table() 和 read_csv() 都能读 txt（read_csv 也可自定义 sep）。"}, {"n": 38, "stem": "pandas库中可以读取csv文件的函数有(      )。", "opts": [["A", "read_table()"], ["B", "read_txt()"], ["C", "read_csv()"], ["D", "read_excel()"]], "ans": "C", "note": "read_csv() 是读 CSV 的标准函数。read_table() 默认制表符分隔，需手动指定 sep 才能读 CSV。"}, {"n": 39, "stem": "pandas库中可以读取xls或xlsx文件的函数有(      )。", "opts": [["A", "read_table()"], ["B", "read_txt()"], ["C", "read_csv()"], ["D", "read_excel()"]], "ans": "D", "note": "read_excel() 读 xls/xlsx，需要安装 openpyxl（xlsx）或 xlrd（xls）。"}, {"n": 40, "stem": "pandas库中可以将DataFrame写入csv文件的函数有(      )。", "opts": [["A", "to_table()"], ["B", "to_txt()"], ["C", "to_csv()"], ["D", "to_excel()"]], "ans": "C", "note": "to_csv() 写 CSV。"}, {"n": 41, "stem": "pandas库中可以将DataFrame写入xls或xlsx文件的函数有(  )。", "opts": [["A", "to_table()"], ["B", "to_txt()"], ["C", "to_csv()"], ["D", "to_excel()"]], "ans": "D", "note": "to_excel() 写 xls/xlsx。"}, {"n": 42, "stem": "下列对DataFrame的常用属性说法错误的是(     )", "opts": [["A", "values可以获取元素"], ["B", "index可以查看索引情况"], ["C", "column可以查看DataFrame的列名"], ["D", "dtypes可查看各列的数据类型"]], "ans": "C", "note": "列名属性是 columns，写成 column 是错的。A values 获取元素值、B index 查看索引、D dtypes 查看各列类型都正确。"}, {"n": 43, "stem": "下列对DataFrame的常用属性说法正确的是(     )", "opts": [["A", "values可以获取元素"], ["B", "index可以查看索引情况"], ["C", "columns可以查看DataFrame的列名"], ["D", "dtype可查看各列的数据类型"]], "ans": "ABC", "note": "A、B、C 对；D 错在列类型要用 dtypes（复数），dtype 只能看单列/整体。"}, {"n": 44, "stem": "下列对DataFrame的常用属性说法正确的是(     )", "opts": [["A", "size可以获取元素个数"], ["B", "ndim可以获取维度"], ["C", "shape可以查看DataFrame的形状"], ["D", "T可以对DataFrame进行转置操作"]], "ans": "ABCD", "note": "size 元素个数、ndim 维度、shape 形状、T 转置，四个都正确。"}, {"n": 45, "stem": "下列关于pandas数据读/写的说法，正确的是(    )。", "opts": [["A", "read_csv()函数无法读取文本文档的数据"], ["B", "read_sql()函数能够读取所有数据库的数据"], ["C", "to_csv()方法能够将结构化数据写入CSV文件"], ["D", "to_csv()方法能够将结构化数据写入EXCEL文件"]], "ans": "C", "note": "to_csv() 只能写 CSV；read_csv() 可读文本；read_sql() 只能读 SQL 类数据库；to_csv 写不出 excel（要用 to_excel）。"}, {"n": 46, "stem": "删除DataFrame数据的方法是（        ）", "opts": [["A", "delete()"], ["B", "drop()"], ["C", "dropna()"], ["D", "dropdata()"]], "ans": "B", "note": "drop() 按标签删除行或列；dropna() 是删缺失值，delete 不是 DataFrame 方法。"}, {"n": 47, "stem": "DataFrame数据类型包括(     )。", "opts": [["A", "常数"], ["B", "数值型数据"], ["C", "类别型数据"], ["D", "时间序列数据"]], "ans": "BCD", "note": "DataFrame 列数据类型常见有数值型、类别型、时间序列数据；“常数”不是数据类型。"}, {"n": 48, "stem": "在pandas库中实现频数统计的方法为（     ）。", "opts": [["A", "mean()"], ["B", "sum()"], ["C", "max()"], ["D", "value_counts()"]], "ans": "D", "note": "value_counts() 做频数统计，mean/sum/max 是聚合计算。"}, {"n": 49, "stem": "pandas提供了（       ）函数，可以将与时间相关的字符串转换成为Timestamp类型。", "opts": [["A", "Timestamp()"], ["B", "Period()"], ["C", "to_datetime()"], ["D", "Timedelta()"]], "ans": "C", "note": "pd.to_datetime() 把时间字符串转成 Timestamp；Timestamp() 是单个时间戳对象。"}, {"n": 50, "stem": "针对DataFrame类型数据，常见的数据合并方法有(     )。", "opts": [["A", "堆叠合并"], ["B", "主键合并"], ["C", "重叠合并"], ["D", "嵌套合并"]], "ans": "ABC", "note": "DataFrame 常见合并：堆叠合并（concat）、主键合并（merge）、重叠合并（combine_first）；没有“嵌套合并”。"}, {"n": 51, "stem": "下列选项中，针对DataFrame类型数据可以进行堆叠合并的是(     )。", "opts": [["A", "concat()"], ["B", "merge()"], ["C", "hstack()"], ["D", "vstack()"]], "ans": "A", "note": "pd.concat() 堆叠合并。"}, {"n": 52, "stem": "下列选项中，针对DataFrame类型数据可以进行主键合并的是(     )。", "opts": [["A", "concat()"], ["B", "merge()"], ["C", "append()"], ["D", "combine_first()"]], "ans": "B", "note": "pd.merge() 按主键合并，类似 SQL join。"}, {"n": 53, "stem": "下列选项中，针对DataFrame类型数据可以进行重叠合并的是(     )。", "opts": [["A", "concat()"], ["B", "merge()"], ["C", "append()"], ["D", "combine_first()"]], "ans": "D", "note": "combine_first() 重叠合并，用一张表的值补另一张表的空。"}, {"n": 54, "stem": "依照轴的方向，堆叠合并可分为横向堆叠和纵向堆叠，当axis为（    ）时进行横向堆叠，当axis为（    ）时进行纵向堆叠。", "opts": [["A", "0"], ["B", "1"], ["C", "2"], ["D", "3"]], "ans": "BA", "note": "concat(axis=1) 横向堆叠（左右拼列），axis=0 纵向堆叠（上下拼行），所以依次填 1、0。"}, {"n": 55, "stem": "下列选项中，可以检测记录重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "B", "note": "检测两条记录是否重复用 equals() 方法比较；drop_duplicates 是处理，不是检测。"}, {"n": 56, "stem": "下列选项中，可以处理记录重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "C", "note": "drop_duplicates() 删除重复记录。"}, {"n": 57, "stem": "下列选项中，可以检测特征重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "AB", "note": "特征重复检测：数值型用 corr() 看相关系数是否为 1，类别型用 equals() 逐列比较。"}, {"n": 58, "stem": "下列选项中，可以处理特征重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "D", "note": "处理特征重复通常用 drop() 把冗余列删掉；drop_duplicates 默认按行去重。"}, {"n": 59, "stem": "下列选项中，可以检测数值型特征重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "A", "note": "数值型特征重复用 corr() 方法算相关矩阵，相关系数为 1 即重复。"}, {"n": 60, "stem": "下列选项中，可以检测类别型特征重复的函数是(     )。", "opts": [["A", "corr()方法"], ["B", "equals()方法"], ["C", "drop_duplicates()方法"], ["D", "drop()方法"]], "ans": "B", "note": "类别型特征重复用 equals() 方法比较两列是否完全一致。"}, {"n": 61, "stem": "下列选项中，可以进行缺失值检测的是(     )。", "opts": [["A", "dropna()方法"], ["B", "fillna()方法"], ["C", "isnull()方法"], ["D", "notnull()方法"]], "ans": "CD", "note": "缺失值检测用 isnull()（True 为缺失）和 notnull()（True 为非缺失）；dropna/fillna 是处理。"}, {"n": 62, "stem": "下列选项中，可以进行非缺失值检测的是(     )。", "opts": [["A", "dropna()方法"], ["B", "fillna()方法"], ["C", "isnull()方法"], ["D", "notnull()方法"]], "ans": "D", "note": "notnull() 判断非缺失值。"}, {"n": 63, "stem": "下列选项中，可以进行缺失值检测的是(     )。", "opts": [["A", "isnull().sum()方法"], ["B", "notnull().sum()方法"], ["C", "isnull()方法"], ["D", "notnull()方法"]], "ans": "AC", "note": "isnull().sum() 直接统计每列缺失值个数，isnull() 逐元素判断，都属于缺失值检测；notnull().sum() 统计的是非缺失个数。"}, {"n": 64, "stem": "下列选项中，可以进行缺失值删除的是(     )。", "opts": [["A", "dropna()方法"], ["B", "fillna()方法"], ["C", "isnull()方法"], ["D", "notnull()方法"]], "ans": "A", "note": "dropna() 删除含缺失值的行/列。"}, {"n": 65, "stem": "下列选项中，可以进行缺失值替换的是(     )。", "opts": [["A", "dropna()方法"], ["B", "fillna()方法"], ["C", "isnull()方法"], ["D", "notnull()方法"]], "ans": "B", "note": "fillna() 填补替换缺失值。"}, {"n": 66, "stem": "下列选项中，可以处理缺失值的方法有(     )。", "opts": [["A", "删除法"], ["B", "替换法"], ["C", "画图法"], ["D", "特征观察法"]], "ans": "AB", "note": "处理缺失值两类方法：删除法（dropna）和替换法（fillna/插值）；画图法、特征观察法用于看异常值或观察数据。"}, {"n": 67, "stem": "针对dropna函数，以下(     )参数表示是否在原表上进行操作。取值为true时，原表数据会被删除。", "opts": [["A", "axis"], ["B", "how"], ["C", "subset"], ["D", "inplace"]], "ans": "D", "note": "inplace=True 表示在原表上直接修改。"}, {"n": 68, "stem": "针对dropna函数，以下(     )参数表示轴向，0为删除观测记录（行），1为删除特征（列）。", "opts": [["A", "axis"], ["B", "how"], ["C", "subset"], ["D", "inplace"]], "ans": "A", "note": "axis 是轴向，0 按行删（删观测记录），1 按列删（删特征）。"}, {"n": 69, "stem": "当缺失值所在特征为数值型时，通常利用其（        ）等描述其集中趋势的统计量来代替缺失值。", "opts": [["A", "均值"], ["B", "中位数"], ["C", "众数"], ["D", "最大值或最小值"]], "ans": "AB", "note": "数值型缺失值用均值或中位数这类集中趋势统计量填补（分布偏斜时用中位数更稳）。"}, {"n": 70, "stem": "当缺失值所在特征为类别型时，通常利用其（        ）等描述其集中趋势的统计量来代替缺失值。", "opts": [["A", "均值"], ["B", "中位数"], ["C", "众数"], ["D", "最大值或最小值"]], "ans": "C", "note": "类别型特征用众数填补。"}, {"n": 71, "stem": "针对fillna函数，以下(     )参数表示用于替换缺失值的值。", "opts": [["A", "value"], ["B", "method"], ["C", "axis"], ["D", "inplace"]], "ans": "A", "note": "value 参数指定用来替换缺失值的具体值。"}, {"n": 72, "stem": "针对fillna函数，以下(     )参数表示填补缺失值的方式。当取值为“backfilll”或“bfill”时表示使用下一个非缺失值来填补缺失值；当取值为“pad”或“ffill”时表示使用上一个非缺失值来填补缺失值。", "opts": [["A", "value"], ["B", "method"], ["C", "axis"], ["D", "inplace"]], "ans": "B", "note": "method 参数指定填补方式，bfill/backfill 用下一个非缺失值，ffill/pad 用上一个。"}, {"n": 73, "stem": "下列选项中，可以检测异常值的方法有(     )。", "opts": [["A", "3σ原则"], ["B", "箱线图"], ["C", "画图法"], ["D", "特征观察法"]], "ans": "AB", "note": "异常值检测常用 3σ 原则（正态分布）和箱线图（四分位距）；画图法和特征观察法只是辅助看数据。"}, {"n": 74, "stem": "数据标准化的方法有(     )。", "opts": [["A", "离差标准化（利用max和min）"], ["B", "标准差标准化（利用mean和std）"], ["C", "小数定标标准化（通过移动小数点位置）"], ["D", "特征观察法 （使用describe函数）"]], "ans": "ABC", "note": "三种标准化：离差标准化（min-max）、标准差标准化（z-score）、小数定标标准化；特征观察法不是标准化。"}, {"n": 75, "stem": "关于数据标准化方法说法正确的有(     )。", "opts": [["A", "离差标准化方法简单，便于理解，标准化后的数据限定在[0,1]区间内"], ["B", "标准差标准化受数据分布的影响较小"], ["C", "小数定标标准化方法的适用范围广，并且受数据分布的影响较小"], ["D", "三种标准化方法各有优势，可根据实际数据情况进行选择"]], "ans": "ABCD", "note": "离差标准化结果落在 [0,1]；标准差标准化受分布影响小；小数定标适用广、受分布影响小；实际按数据特点选择。四个都对。"}, {"n": 76, "stem": "哑变量处理指的是(     )。", "opts": [["A", "将类别型数据转换为数值型数据"], ["B", "将数值型数据转换为类别型数据"], ["C", "将整数转换为小数"], ["D", "将小数转换为整数"]], "ans": "A", "note": "哑变量处理（独热编码）把类别型数据转成 0/1 的数值型数据。"}, {"n": 77, "stem": "下列选项中，可以进行哑变量处理的函数是(     )。", "opts": [["A", "get_cut函数"], ["B", "cut函数"], ["C", "get_dummies函数"], ["D", "dummies函数"]], "ans": "C", "note": "pd.get_dummies() 做哑变量处理。"}, {"n": 78, "stem": "离散化指的是(     )。", "opts": [["A", "将类别型数据转换为数值型数据"], ["B", "将数值型数据转换为类别型数据"], ["C", "将整数转换为小数"], ["D", "将小数转换为整数"]], "ans": "B", "note": "离散化（分箱）把连续数值型数据切成类别型数据。"}, {"n": 79, "stem": "下列关于绘图的标准流程，说法正确的是(        )。", "opts": [["A", "绘图之间可以先创建画布，也可以不创建画布。此步骤可以忽略"], ["B", "添加图例必须在绘制图形之后进行"], ["C", "绘图流程的最后部分是保存和显示图形"], ["D", "添加标题、坐标轴标签、绘制图像等步骤没有先后顺序"]], "ans": "ABC", "note": "画布可以不创建直接画（pyplot 自动建）；图例要在绘制之后加；最后保存显示。D 错，添加标题、坐标标签等步骤是有顺序的。"}, {"n": 80, "stem": "基本绘图的标准流程包括(        )。", "opts": [["A", "创建画布与子图"], ["B", "添加画布内容"], ["C", "保存和显示图形"], ["D", "给图形上色"]], "ans": "ABC", "note": "基本流程：创建画布与子图→添加画布内容（绘图、标题、图例、刻度等）→保存和显示图形；“给图形上色”不是流程步骤。"}, {"n": 81, "stem": "pyplot使用rc配置文件来自定义图形的各种默认属性，用于修改线条上点的大小的rc参数名称是(    )。", "opts": [["A", "lines.linewidth"], ["B", "lines.marksize"], ["C", "lines.linestyle"], ["D", "lines.marker"]], "ans": "B", "note": "lines.markersize 控制点的大小。"}, {"n": 82, "stem": "pyplot使用rc配置文件来自定义图形的各种默认属性，用于修改线条宽度的rc参数名称是(    )。", "opts": [["A", "lines.linewidth"], ["B", "lines.marksize"], ["C", "lines.linestyle"], ["D", "lines.marker"]], "ans": "A", "note": "lines.linewidth 控制线宽。"}, {"n": 83, "stem": "pyplot使用rc配置文件来自定义图形的各种默认属性，用于修改线条样式的rc参数名称是(    )。", "opts": [["A", "lines.linewidth"], ["B", "lines.marksize"], ["C", "lines.linestyle"], ["D", "lines.marker"]], "ans": "C", "note": "lines.linestyle 控制线型（实线、虚线等）。"}, {"n": 84, "stem": "pyplot使用rc配置文件来自定义图形的各种默认属性，用于修改线条上点的形状的rc参数名称是(    )。", "opts": [["A", "lines.linewidth"], ["B", "lines.marksize"], ["C", "lines.linestyle"], ["D", "lines.marker"]], "ans": "D", "note": "lines.marker 控制点的形状（圆点、方块、三角等）。"}, {"n": 85, "stem": "下列代码中，能够为图形添加图例的是(    )。", "opts": [["A", "plt.xticks([0,1,2,3,4])"], ["B", "plt.plot(x,y)"], ["C", "plt.title(‘散点图’)"], ["D", "plt.legend(‘y = cosx’)"]], "ans": "D", "note": "plt.legend() 添加图例。"}, {"n": 86, "stem": "下列代码中，能够为图形添加标题的是(    )。", "opts": [["A", "plt.xticks([0,1,2,3,4])"], ["B", "plt.plot(x,y)"], ["C", "plt.title(‘散点图’)"], ["D", "plt.legend(‘y = cosx’)"]], "ans": "C", "note": "plt.title() 添加标题。"}, {"n": 87, "stem": "下列代码中，能够为绘制图形的是(    )。", "opts": [["A", "plt.xticks([0,1,2,3,4])"], ["B", "plt.plot(x,y)"], ["C", "plt.title(‘散点图’)"], ["D", "plt.legend(‘y = cosx’)"]], "ans": "B", "note": "plt.plot(x,y) 绘制图形。"}, {"n": 88, "stem": "下列代码中，能够为图形添加x轴刻度位置的是(    )。", "opts": [["A", "plt.xticks([0,1,2,3,4])"], ["B", "plt.plot(x,y)"], ["C", "plt.title(‘散点图’)"], ["D", "plt.legend(‘y = cosx’)"]], "ans": "A", "note": "plt.xticks() 设置 x 轴刻度位置。"}, {"n": 89, "stem": "下列图形，常用于分析个分组数据在总数据中所占比例的是(    )。", "opts": [["A", "折线图"], ["B", "柱形图"], ["C", "饼图"], ["D", "箱线图"], ["E", "散点图"]], "ans": "C", "note": "饼图用于显示各部分在总体中所占比例。"}, {"n": 90, "stem": "下列图形，以一个特征为横坐标，以另一个特征为纵坐标，利用坐标点（散点）的分布形态反映特征间的统计关系的是(    )。", "opts": [["A", "折线图"], ["B", "柱形图"], ["C", "饼图"], ["D", "箱线图"], ["E", "散点图"]], "ans": "E", "note": "散点图以一个特征为横坐标、另一个为纵坐标，看散点分布反映特征间统计关系。"}, {"n": 91, "stem": "下列图形，常用于显示一段时间内的数据变化或显示各项之间的比较情况的是(    )。", "opts": [["A", "折线图"], ["B", "柱形图"], ["C", "饼图"], ["D", "箱线图"], ["E", "散点图"]], "ans": "B", "note": "柱形图常用于显示一段时间内的数据变化或各项之间的比较。"}, {"n": 92, "stem": "下列图形，查看因变量y随着自变量x改变的趋势，显示数量的差异和增长趋势的变化的是(    )。", "opts": [["A", "折线图"], ["B", "柱形图"], ["C", "饼图"], ["D", "箱线图"], ["E", "散点图"]], "ans": "A", "note": "折线图看因变量 y 随自变量 x 变化的趋势。"}, {"n": 93, "stem": "下列说法不正确的是(     )。", "opts": [["A", "散点图可以用于查看数据中的离群值"], ["B", "折线图可以用于查看数据的数量差异和变化趋势"], ["C", "柱形图可以用于查看整体数据的数量分布"], ["D", "箱线图可以用于查看特征间的相关关系"]], "ans": "D", "note": "箱线图用来看数据的分散程度、中位数和异常值，不是看特征间相关关系（那是散点图/相关矩阵）。"}, {"n": 94, "stem": "下列有关seaborn库的说法中，正确的是(      )", "opts": [["A", "使用despine函数可以设置图形的边框"], ["B", "使用set_context函数可以设置主题样式"], ["C", "在seaborn库的主题样式中，darkgrid表示黑色背景"], ["D", "seaborn库是Matplotlib库的替代者"]], "ans": "A", "note": "despine() 用来去掉图的上、右等边框，正确。B 错，set_style 设主题样式，set_context 是缩放绘图元素；C 错，darkgrid 是灰底配白色网格线；D 错，seaborn 基于 matplotlib，不是替代。"}, {"n": 95, "stem": "HLS颜色空间中的L表示的是(     )", "opts": [["A", "亮度"], ["B", "色调"], ["C", "饱和度"], ["D", "空间大小"]], "ans": "A", "note": "HLS 中 L 是 Lightness，亮度。"}, {"n": 96, "stem": "HLS颜色空间中的H表示的是(     )", "opts": [["A", "亮度"], ["B", "色调"], ["C", "饱和度"], ["D", "空间大小"]], "ans": "B", "note": "H 是 Hue，色调。"}, {"n": 97, "stem": "HLS颜色空间中的S表示的是(     )", "opts": [["A", "亮度"], ["B", "色调"], ["C", "饱和度"], ["D", "空间大小"]], "ans": "C", "note": "S 是 Saturation，饱和度。"}, {"n": 98, "stem": "关于python中输入文件路径时，字符串中“\\”符号有转义的含义，解决该问题的方法有(      )。", "opts": [["A", "在路径前面加r，即保持字符原始值的意思"], ["B", "将“\\”替换为“\\\\”"], ["C", "将“\\”替换为“/”"], ["D", "直接输入文件路径即可，无需转换"]], "ans": "ABC", "note": "三种写法都行：路径前加 r 用原始字符串、反斜杠写成双反斜杠、改用正斜杠。D 错，直接写会被当转义字符。"}, {"n": 99, "stem": "下列关于数据分析的说法，正确的是(      )。", "opts": [["A", "模型优化步骤可以与数据分析和建模步骤同步进行"], ["B", "数据分析中，最核心的步骤是数据分析和建模"], ["C", "数据分析时只能够使用数值型数据"], ["D", "广义的数据分析包括侠义数据分析和数据挖掘"]], "ans": "BD", "note": "B 对，核心步骤是分析与建模；D 对，广义数据分析＝狭义数据分析＋数据挖掘。A 错，优化在建模评估之后；C 错，文本、时间、类别数据也能分析。"}, {"n": 100, "stem": "以下不属于数据挖掘常用算法的是（）", "opts": [["A", "分类与回归"], ["B", "聚类"], ["C", "关联规则"], ["D", "数理统计"]], "ans": "D", "note": "数据挖掘常用算法是分类与回归、聚类、关联规则；数理统计是数据分析的基础方法，不属于数据挖掘算法。"}, {"n": 101, "stem": "下列关于数据预处理的说法，正确的是(      )。", "opts": [["A", "数据预处理可以改善数据质量"], ["B", "数据预处理包括数据合并、数据清洗、数据标准化、数据变换"], ["C", "数据清洗包括重复值处理、缺失值处理、异常值处理"], ["D", "数据预处理不包括数据离散化"]], "ans": "ABC", "note": "数据预处理包括数据合并、清洗、标准化、变换，目的是提高数据质量；D 错，离散化属于数据变换，是预处理的一部分。"}, {"n": 102, "stem": "下列关于数据挖掘的通用流程，正确的是(      )。", "opts": [["A", "数据挖掘的通用流程主要包括目标分析、数据采集、数据质量审查、数据预处理、分析与建模、模型评价"], ["B", "分类与回归模型、 聚类分析模型的评价方法是相同的"], ["C", "数据挖掘的通用流程中，目标分析是有意义的，主要提取特定的目标数据"], ["D", "数据挖掘不同于数据统计分析，前者侧重于挖掘隐含信息，是未知的；后者侧重于得到一些数理统计量，是确定的"]], "ans": "AD", "note": "A 是通用流程的正确描述；D 对，数据挖掘找未知隐含信息，统计分析得确定的统计量。B 错，分类回归看准确率等，聚类看类内类间相似度等，评价方法不同；C 错，目标分析是明确分析目标，不是提取目标数据。"}, {"n": 103, "stem": "下列关于数据一致性校验的说法，正确的是(      )。", "opts": [["A", "一致性校验包含时间校验和字段信息校验"], ["B", "一致性校验是最好的校验方法"], ["C", "一致性校验是唯一的校验方法"], ["D", "一致性校验主要用于数据预处理"]], "ans": "A", "note": "一致性校验包括时间戳校验和字段信息校验；但它是校验方法之一，不是唯一也不是“最好”（B、C 绝对化错误）；校验本身是独立环节，不限定在预处理（D 表述不准确）。"}], "tf": [{"n": 12, "stem": "DataFrame是pandas中的一个表格型的数据结构，包含有一组有序的列，每列可以是不同的值类型（数值、字符串、布尔型等），DataFrame既有行索引也有列索引，可以被看做是由Series组成的字典。", "ans": "对", "note": "DataFrame 是有序的列集合，列可为不同类型，有行索引列索引，可看作 Series 组成的字典。"}, {"n": 13, "stem": "loc()和iloc()函数都可以实现对DataFrame切片。loc()方法接收的必须是行索引和列索引的位置。", "ans": "错", "note": "loc() 接收的是标签（索引名称），iloc() 接收的才是位置。"}, {"n": 14, "stem": "更改DataFrame中的数据的原理是：将需要修改的数据提取出来，重新赋值为新的数据。", "ans": "对", "note": "定位后重新赋值即可修改。"}, {"n": 15, "stem": "为DataFrame添加一列只需要新建一个列索引，并对该索引下的数据进行赋值操作即可", "ans": "对", "note": "data['新列'] = 值 即可新增一列。"}, {"n": 16, "stem": "类别型特征的描述性统计主要包括了计算数值型数据的最小值、均值、中位数、最大值、四分位数、极差、标准差、方差、协方差和变异系数等。", "ans": "错", "note": "最小值、均值、中位数、标准差等是数值型特征的描述性统计，类别型看频数、众数、类别数。"}, {"n": 17, "stem": "描述数值型特征的分布状况，可以使用频数统计。", "ans": "错", "note": "数值型特征看 describe() 的分布统计量，频数统计用于类别型特征。"}, {"n": 18, "stem": "使用np.mean()函数可以得到数值型数据的均值。", "ans": "对", "note": "np.mean() 求均值。"}, {"n": 19, "stem": "使用describe方法既可以对数值型数据，也可以对类别型数据进行描述性统计，只是产生的结果不同。", "ans": "对", "note": "describe() 对数值型输出均值标准差四分位数，对类别型输出 count/unique/top/freq，结果不同。"}, {"n": 20, "stem": "通过合并数据可以丰富数据，有利于发现更多有价值的信息。通过不同的合并方式可以将关联的数据信息合并到一张表中", "ans": "对", "note": "合并数据能让信息更丰富；不同合并方式把关联信息拼到一张表。"}, {"n": 21, "stem": "堆叠合并，即通过一个或多个键将两个数据集的行连接起来，类似于SQL中的join。针对两张包含不同特征的表，将根据某几个特征一一对应拼接起来，合并后数据的列数为两个原数据的列数和减去连接键的数量。", "ans": "错", "note": "描述的是主键合并（merge、类似 SQL join）；堆叠合并是 concat 按行或列拼接。"}, {"n": 22, "stem": "pandas提供了将与时间相关的字符串转换为timestamp类型的函数是to_datetime()。", "ans": "对", "note": "pd.to_datetime() 转 Timestamp。"}, {"n": 23, "stem": "针对特征重复的情况，需对每个特征（列）的数据进行比对，找出重复值。可以利用特征间的相似度函数corr()判断是否重复，如果相似度为1则重复。", "ans": "对", "note": "数值特征用 corr() 算相似度，为 1 则重复。"}, {"n": 24, "stem": "检测特征重复的相似度矩阵，其对角线上的元素全部为1，以对角线为轴对称。", "ans": "对", "note": "相关矩阵对角线为 1，且对称。"}, {"n": 25, "stem": "dropna函数中，参数how表示删除的形式，当取值为all时，表示只要有缺失值存在就执行删除操作；当取值为any时，表示当且仅当全部为缺失值时才执行删除操作。", "ans": "错", "note": "how=all 表示该行/列全部缺失才删，how=any 表示只要有缺失就删，说反了。"}, {"n": 26, "stem": "fillna函数中，当method取值为“backfilll”或“bfill”时表示使用上一个非缺失值来填补缺失值；当取值为“pad”或“ffill”时表示使用下一个非缺失值来填补缺失值。", "ans": "错", "note": "bfill/backfill 用下一个非缺失值填，ffill/pad 用上一个，说反了。"}, {"n": 27, "stem": "3σ原则仅适用于对正态或近似正态分布的样本数据进行处理。", "ans": "对", "note": "3σ 原则基于正态分布假设，只适用于正态或近似正态的数据。"}, {"n": 28, "stem": "3σ原则仅适用于数值型数据。", "ans": "对", "note": "3σ 要算均值和标准差，只适用于数值型数据。"}, {"n": 29, "stem": "标准差标准化的缺点：若数值集中某个数值很大，则规范化后各其余值会接近于0，并且将会相差不大。", "ans": "错", "note": "“某个数值很大导致其余值接近 0”——这是小数定标标准化的缺点，不是标准差标准化。"}, {"n": 30, "stem": "离差标准化是对原始数据的一种线性变换，结果是将原始数据的数值映射到[0,1]区间。", "ans": "对", "note": "离差标准化 (x-min)/(max-min)，线性映射到 [0,1]。"}, {"n": 31, "stem": "小数定标标准化通过移动数据的小数位数，将数据映射到区间[-1,1]，移动的小数位数取决于数据绝对值的最大值。", "ans": "对", "note": "小数定标除以 10^k，k 由绝对值最大值决定，结果落在 [-1,1]。"}, {"n": 32, "stem": "可以通过plt.rcParams[‘axes.unicode_minus’] = false设置绘图时的字体，使图形可以正常显示中文。", "ans": "错", "note": "axes.unicode_minus 是控制负号显示，设字体要改 plt.rcParams['font.sans-serif']。"}, {"n": 33, "stem": "可以通过plt.rcParams[‘font.sans-serif’]解决坐标轴部分字符无法显示的问题。", "ans": "对", "note": "font.sans-serif 指定中文字体（如 SimHei），解决中文和部分字符显示成方框的问题。"}], "code": [{"n": 1, "stem": "1、某公司人事工作人员为了对来聘人员信息进行分析，以聘用适合计算机岗位的人员，调用了计算机岗位来聘人员信息表（hr_job.xls），部分数据如下图所示。经观察发现，数据存在缺失值等异常数据，因此需要对数据进行预处理，其主要步骤如下：（10分）\n应聘人员ID\n性别\n相关经验\n教育水平\n工作次数\n1\n男\n有\n大学\n14\n2\n男\n无\n大学\n15\n3\n\n无\n大学\n5\n4\n\n无\n大学\n\n5\n男\n有\n硕士\n9\n（1） 计算机岗位来聘人员信息表存放在D盘“info”文件夹中，请使用相应函数读取数据（2分）\n（2） 将类别型数据中的缺失值填补为“未知”；（2分）\n（3） 将数值型缺失值填补为其对应特征的均值；（3分）\n（4） 对所有分类数据进行哑变量处理。（3分）", "code": "# -*- coding: utf-8 -*-\nimport pandas as pd\n\n# (1) 读取 hr_job.xls（第一次读 xls 要装 xlrd）\ndata = pd.read_excel(r\"D:/info/hr_job.xls\")\n\n# (2) 类别型缺失值填补为“未知”\ncate_cols = data.select_dtypes(include=\"object\").columns   # 性别、相关经验、教育水平\ndata[cate_cols] = data[cate_cols].fillna(\"未知\")\n\n# (3) 数值型缺失值用该列均值填补\nnum_cols = data.select_dtypes(include=\"number\").columns    # ID、工作次数等\ndata[num_cols] = data[num_cols].fillna(data[num_cols].mean())\n\n# (4) 对所有分类列做哑变量处理（一列拆成多个 0/1 列）\ndata = pd.get_dummies(data, columns=list(cate_cols))\nprint(data.head())"}, {"n": 2, "stem": "2、随着我国经济的不断发展，大多数年轻人会前往一线城市谋求发展。我国省份人口数据表记录了部分省份的相关信息，主要包括所在省份、2020年人口数据和2019年人口数据，其中部分数据如下表所示：\n省份\n2020年人口数（万人）\n2019年人口数（万人）\n河北省\n7461\n7447\n陕西省\n3942\n3497\n辽宁省\n4259\n4277\n吉林省\n2407\n2448\n（1） 数据存放在C盘根目录下，读取“中国省份人口数据.csv”文件（2分）\n（2） 查看上述文件的（行）索引、列名、数据类型；（3分）\n（3） 使用describe方法对文件中的人口特征进行描述性统计；（2分）\n（2）   使用sum函数对文件中人口特征求和并计算总人口增长数。（3分）", "code": "# -*- coding: utf-8 -*-\nimport pandas as pd\n\n# (1) 读取 C 盘根目录下的人口数据\ndata = pd.read_csv(r\"C:/中国省份人口数据.csv\")\n\n# (2) 查看行索引、列名、数据类型\nprint(data.index)      # 行索引\nprint(data.columns)    # 列名\nprint(data.dtypes)     # 各列数据类型\n\n# (3) describe() 做描述性统计\nprint(data.describe())\n\n# (4) sum() 求和并算总人口增长数\ns2020 = data[\"2020年人口数（万人）\"].sum()\ns2019 = data[\"2019年人口数（万人）\"].sum()\nprint(\"2020总人口:\", s2020, \"2019总人口:\", s2019)\nprint(\"总人口增长数:\", s2020 - s2019)"}, {"n": 3, "stem": "3、某表格数据存储在excel文件中，部分数据如下：（10分）\n\n\n\n\n\n（1）    读取上述文件，并赋值给变量data,若查看上图所示DataFrame数据结构中的部分数据，有几种方法？（1分）\n（2）    使用上述查看方法，编写代码：查看上述数据表中，行索引为28-36、“犯罪率”与“居住面积占比”两列的数据。（9分）", "code": "# (1) 读取 excel 并查看部分数据，常用有这几种方法：\nimport pandas as pd\ndata = pd.read_excel(\"data.xlsx\")\ndata.head()          # 默认前 5 行\ndata.head(10)        # 前 10 行\ndata.tail()          # 后 5 行\ndata.sample(5)       # 随机 5 行\ndata.iloc[:5]        # 切片查看前 5 行\ndata.loc[28:36]      # 按标签查 28~36 行\n\n# (2) 查看行索引 28-36、列名为“犯罪率”和“居住面积占比”的数据\n#     loc 按行标签和列名取，索引用切片，列名用列表\ndata.loc[28:36, [\"犯罪率\", \"居住面积占比\"]]"}, {"n": 4, "stem": "4、某企业有湖南省的物流信息表，该信息表记录的是湖南省的物流业务信息，包括发货数量、发货金额、发货净重等200多条数据。经观察发现，数据中存在缺失值等数据需要对数据进行预处理，具体步骤如下：（10分）\n（1）查看数据中是否存在重复值。如存在，则做删除处理。\n（2）数据中“”列数据存在过多缺失值，做删除处理。\n（3）按数据类型对数据进行拆分，拆分为lisan_data（离散型数据）、lianxu_data（连续型数据）、time_data（时间类型数据）\n（4）对连续型数据以均值填充，对离散型数据以众数填充。", "code": "# -*- coding: utf-8 -*-\nimport pandas as pd\n\ndata = pd.read_excel(\"湖南省物流信息.xlsx\")\n\n# (1) 查看重复值，有就删\nprint(\"重复记录数:\", data.duplicated().sum())\ndata = data.drop_duplicates().reset_index(drop=True)\n\n# (2) 把缺失值过多的列删掉（缺失比例超过一半的列；题中该列列名未显示，用比例自动识别）\nna_rate = data.isnull().mean()\ndrop_cols = na_rate[na_rate > 0.5].index\ndata = data.drop(columns=drop_cols)\n\n# (3) 按数据类型拆成离散型、连续型、时间型\nlisan_data = data.select_dtypes(include=\"object\")        # 离散/类别型\nlianxu_data = data.select_dtypes(include=\"number\")       # 连续型（数值型）\ntime_data = data.select_dtypes(include=\"datetime\")       # 时间类型\n# 如果时间列还是字符串，先转一下：\n# data[\"时间列\"] = pd.to_datetime(data[\"时间列\"])\n# time_data = data.select_dtypes(include=[\"datetime\", \"datetimetz\"])\n\n# (4) 连续型用均值填充，离散型用众数填充\nlianxu_data = lianxu_data.fillna(lianxu_data.mean())\nlisan_data = lisan_data.fillna(lisan_data.mode().iloc[0])"}]};
+const KEY = 'gwds-v2';
+
+/* ---------------- 状态 ---------------- */
+let st = { banks: [], active: 'builtin', prog: {} };
+let ui = { tab: 'quiz', shuffle: false, preview: null, parsedName: '' };
+
+function builtinBank(){
+  return { id:'builtin', name:'工业互联网数据分析', builtin:true, mc:BUILTIN.mc, tf:BUILTIN.tf, code:BUILTIN.code };
 }
-function loadState(){
+function getBank(id){
+  if(id === 'builtin') return builtinBank();
+  return st.banks.find(b => b.id === id);
+}
+function curBank(){ return getBank(st.active) || builtinBank(); }
+function blankProg(){ return { order:[], idx:0, right:0, done:0, started:{}, picks:{}, wrong:[], mode:'all', shuffled:false }; }
+function prog(){ if(!st.prog[st.active]) st.prog[st.active] = blankProg(); return st.prog[st.active]; }
+
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){ alert('保存失败：存储空间不足，删掉一些导入的题库吧'); }
+}
+function load(){
   try{
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if(!s || !Array.isArray(s.order) || s.order.length !== ALL.length) return;
-    order = s.order; idx = s.idx || 0; right = s.right || 0; done = s.done || 0; shuffled = !!s.shuffled;
-    started = s.started || {}; picks = {};
-    for(const k in (s.picks || {})) picks[k] = new Set(s.picks[k]);
+    if(s && s.banks) st = s;
+  }catch(e){}
+  // 迁移旧版进度（gwds-quiz-v1）
+  try{
+    if(!st.prog.builtin){
+      const old = JSON.parse(localStorage.getItem('gwds-quiz-v1') || 'null');
+      if(old && Array.isArray(old.order) && old.order.length){
+        const p = blankProg();
+        p.order = old.order; p.idx = old.idx || 0; p.right = old.right || 0; p.done = old.done || 0;
+        p.started = old.started || {};
+        p.shuffled = !!old.shuffled;
+        for(const k in (old.picks || {})) p.picks[k] = old.picks[k];
+        st.prog.builtin = p;
+      }
+    }
   }catch(e){}
 }
 
+/* ---------------- 题库模型 ---------------- */
+function allQs(bank){
+  const out = [];
+  (bank.mc || []).forEach(q => out.push({ id:'M'+q.n, type:'mc', n:q.n, stem:q.stem, opts:q.opts, ans:q.ans || '', note:q.note || '' }));
+  (bank.tf || []).forEach(q => out.push({ id:'T'+q.n, type:'tf', n:q.n, stem:q.stem, opts:[['对','对'],['错','错']], ans:q.ans || '', note:q.note || '' }));
+  return out;
+}
+function qs(){ return allQs(curBank()); }
+
+/* ---------------- 工具 ---------------- */
 const $ = s => document.querySelector(s);
-const qbox = $('#qbox');
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function normAns(a){
+  if(!a) return '';
+  a = String(a).replace(/\s/g,'');
+  const up = a.toUpperCase();
+  const letters = (up.match(/[A-H]/g) || []).join('');
+  // 纯字母答案，或「A、C」/「AC」等
+  if(letters && /^[A-H、,，;；]+$/.test(up)) return Array.from(new Set(letters.split(''))).sort().join('');
+  if(/^(对|正确|√|T|TRUE)$/i.test(a)) return '对';
+  if(/^(错|错误|×|X|F|FALSE)$/i.test(a)) return '错';
+  if(/^(正确|√)/.test(a)) return '对';
+  if(/^(错误|×)/.test(a)) return '错';
+  return letters ? Array.from(new Set(letters.split(''))).sort().join('') : '';
+}
 
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* ---------------- 题目渲染（刷题） ---------------- */
+function buildWrongDeck(){
+  const p = prog(), list = qs();
+  let idx = list.map((q,i)=>({q,i})).filter(o => p.wrong.includes(o.q.id)).map(o => o.i);
+  p.order = p.shuffled ? shuffle(idx) : idx;
+  p.idx = 0; p.right = 0; p.done = 0; p.started = {}; p.picks = {};
+}
+function deck(){
+  const p = prog(), list = qs();
+  if(p.mode === 'wrong'){
+    if((!p.order || !p.order.length) && p.wrong.length) buildWrongDeck();
+    return p.order;
+  }
+  if(!p.order || p.order.length !== list.length){
+    p.order = list.map((_, i) => i);
+    if(p.shuffled) shuffle(p.order);
+    p.idx = 0; p.right = 0; p.done = 0; p.started = {}; p.picks = {};
+    save();
+  }
+  return p.order;
+}
+function curQ(){
+  const list = qs(), p = prog();
+  if(p.idx >= p.order.length) return null;
+  return list[p.order[p.idx]];
+}
+function modeList(){
+  // 「错题」模式下只看错题集
+  const p = prog(), all = qs();
+  if(p.mode === 'wrong') return all.filter(q => p.wrong.includes(q.id));
+  return all;
+}
 
-function cur(){ return ALL[order[idx]] }
+function renderQuiz(){
+  const bank = curBank(), p = prog(), list = qs();
+  const order = deck();
+  $('#segMode').style.display = (ui.tab === 'quiz') ? 'flex' : 'none';
+  $('#segAll').classList.toggle('on', p.mode === 'all');
+  $('#segWrong').classList.toggle('on', p.mode === 'wrong');
+  $('#hdTitle').textContent = bank.name;
 
-function render(){
-  saveState();
-  $('#subline').textContent = '选择题 ' + MC.length + ' · 判断题 ' + TF.length + ' · 简答 ' + DATA.code.length;
-  if(idx >= order.length){ renderDone(); return }
-  const q = cur();
-  $('#progText').textContent = '第 ' + (idx+1) + ' / ' + order.length + ' 题';
-  $('#scoreText').textContent = '已答 ' + done + ' · 正确 ' + right;
-  $('#progBar').style.width = (idx / order.length * 100) + '%';
+  if(!p.order.length){
+    $('#hdSub').textContent = '错题模式';
+    $('#view').innerHTML = '<div class="card"><div class="empty">错题集是空的<br>去「全部」里刷几道吧</div><div class="bar-btns"><button class="btn" id="goAll">回到全部题目</button></div></div>';
+    $('#actionBar').classList.add('hide');
+    $('#goAll').onclick = () => switchMode('all');
+    return;
+  }
+  if(p.idx >= p.order.length){
+    renderDone(); return;
+  }
+  const q = list[p.order[p.idx]];
+  const saved = p.started[q.id];
+  const submitted = !!saved;
+  if(!p.picks[q.id]) p.picks[q.id] = [];
+  const sel = p.picks[q.id];
 
-  const saved = started[q.id];
-  submitted = !!saved;
-  if(!picks[q.id]) picks[q.id] = new Set();
-  sel = picks[q.id];
+  $('#hdSub').textContent = (p.mode === 'wrong' ? '错题模式 · ' : '') + '共 ' + p.order.length + ' 题';
+  const view = $('#view');
+  const pct = Math.round(p.idx / p.order.length * 100);
 
-  let h = '<div class="card">';
-  h += '<div class="qhead"><span class="badge ' + (q.type==='tf'?'tf':'') + '">' + (q.type==='tf'?'判断题':'选择题') + '</span>'
-     + '<span class="qnum">原题号 ' + q.n + '</span></div>';
+  let h = '<div class="meta"><span>第 ' + (p.idx+1) + ' / ' + p.order.length + ' 题</span><span>已答 ' + p.done + ' · 正确 ' + p.right + '</span></div>';
+  h += '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+  h += '<div class="card"><div class="qhead"><span class="badge ' + (q.type==='tf'?'tf':'') + '">' + (q.type==='tf'?'判断题':'选择题') + '</span>'
+     + '<span class="qnum">题号 ' + q.n + '</span>' + (q.ans ? '' : '<span class="badge warn">未提供答案</span>') + '</div>';
   h += '<div class="stem">' + esc(q.stem) + '</div>';
   q.opts.forEach(([k, t]) => {
     let cls = 'opt';
-    if(submitted){
-      const isAns = q.type==='tf' ? (k === q.ans) : q.ans.includes(k);
-      const picked = sel.has(k);
+    if(submitted && q.ans){
+      const isAns = q.type === 'tf' ? (k === q.ans) : q.ans.includes(k);
+      const picked = sel.includes(k);
       if(isAns) cls += ' correct';
       else if(picked) cls += ' wrong';
       if(isAns && !picked) cls += ' missed';
-    } else if(sel.has(k)) cls += ' sel';
-    const label = q.type==='tf' ? t : k + '、' + t;
-    h += '<div class="' + cls + '" data-k="' + k + '"><span class="k">' + (q.type==='tf'?'':k) + '</span><span>' + esc(q.type==='tf'? t : t) + '</span></div>';
+    } else if(sel.includes(k)) cls += ' sel';
+    h += '<div class="' + cls + '" data-k="' + k + '"><span class="k">' + (q.type==='tf'?'':k) + '</span><span>' + esc(t) + '</span></div>';
   });
+
   if(submitted){
-    const ok = saved.ok;
-    h += '<div class="res ' + (ok?'ok':'no') + '">' + (ok ? '✔ 答对了' : '✘ 答错了') + '</div>';
-    h += '<div class="ansline">正确答案：<b>' + q.ans + '</b></div>';
-    h += '<div class="note"><b>注释：</b>' + esc(q.note) + '</div>';
+    if(q.ans){
+      const ok = saved.ok;
+      h += '<div class="res ' + (ok?'ok':'no') + '">' + (ok ? '✔ 答对了' : '✘ 答错了') + '</div>';
+      h += '<div class="ansline">正确答案：<b>' + q.ans + '</b></div>';
+    } else {
+      h += '<div class="res na">本题库未提供答案</div>';
+    }
+    if(q.note) h += '<div class="note"><b>注释：</b>' + esc(q.note) + '</div>';
+    h += '<div class="bar-btns">';
+    if(!q.ans){
+      h += '<button class="btn ghost" data-self="right">我答对了</button><button class="btn ghost" data-self="wrong">我答错了</button>';
+    }
+    if(p.wrong.includes(q.id)) h += '<button class="btn danger sm" id="rmWrong" style="align-self:center">移出错题集</button>';
+    h += '</div>';
   }
   h += '</div>';
-  qbox.innerHTML = h;
+  view.innerHTML = h;
 
-  qbox.querySelectorAll('.opt').forEach(el => {
-    el.addEventListener('click', () => {
+  const act = $('#actionBar');
+  act.classList.remove('hide');
+  $('#btnMain').textContent = submitted ? (p.idx === p.order.length-1 ? '查看结果' : '下一题') : '提交答案';
+  $('#btnMain').disabled = !submitted && sel.length === 0;
+  $('#btnPrev').disabled = p.idx === 0;
+  $('#btnShuffle').textContent = p.shuffled ? '顺序' : '随机';
+
+  view.querySelectorAll('.opt').forEach(el => {
+    el.onclick = () => {
       if(submitted) return;
       const k = el.dataset.k;
-      if(q.type === 'tf'){
-        sel.clear(); sel.add(k);
-      } else {
-        if(sel.has(k)) sel.delete(k); else sel.add(k);
+      if(q.type === 'tf'){ p.picks[q.id] = [k]; }
+      else {
+        const arr = p.picks[q.id];
+        const at = arr.indexOf(k);
+        if(at >= 0) arr.splice(at,1); else arr.push(k);
       }
-      render();
-      syncBtn();
-    });
+      save(); renderQuiz();
+    };
   });
-
-  syncBtn();
+  const rm = $('#rmWrong');
+  if(rm) rm.onclick = () => { removeWrong(q.id); save(); renderQuiz(); };
+  view.querySelectorAll('[data-self]').forEach(b => {
+    b.onclick = () => { selfMark(q, b.dataset.self === 'right'); };
+  });
 }
 
-function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
-
-function syncBtn(){
-  const q = cur();
+function submitQuiz(){
+  const q = curQ(), p = prog();
   if(!q) return;
-  const main = $('#btnMain');
-  if(submitted){ main.textContent = (idx === order.length-1) ? '查看结果' : '下一题'; main.disabled = false; }
-  else { main.textContent = '提交答案'; main.disabled = sel.size === 0; }
-  $('#btnPrev').disabled = idx === 0;
-  $('#btnOrder').textContent = shuffled ? '顺序' : '随机';
-}
-
-function submit(){
-  const q = cur();
-  let ok;
-  if(q.type === 'mc'){
-    const picked = Array.from(sel).sort().join('');
-    ok = picked === q.ans.split('').sort().join('');
-  } else {
-    ok = sel.has(q.ans);
+  const sel = p.picks[q.id] || [];
+  let ok = null;
+  if(q.ans){
+    if(q.type === 'mc'){
+      const picked = sel.slice().sort().join('');
+      ok = picked === q.ans.split('').sort().join('');
+    } else {
+      ok = sel.includes(q.ans);
+    }
   }
-  started[q.id] = {sel: Array.from(sel), ok};
-  done++; if(ok) right++; else wrongList.push(q.id);
-  submitted = true;
-  render();
+  p.started[q.id] = { sel: sel.slice(), ok: ok };
+  p.done++;
+  if(ok === true){ p.right++; removeWrong(q.id); }
+  if(ok === false){ addWrong(q.id); }
+  save(); renderQuiz();
+}
+function selfMark(q, right){
+  const p = prog();
+  p.started[q.id] = { sel: (p.picks[q.id]||[]).slice(), ok: right };
+  if(right) removeWrong(q.id); else addWrong(q.id);
+  save(); renderQuiz();
+}
+function addWrong(id){
+  const p = prog();
+  if(!p.wrong.includes(id)) p.wrong.push(id);
+}
+function removeWrong(id){
+  const p = prog();
+  p.wrong = p.wrong.filter(x => x !== id);
 }
 
-function next(){
-  if(idx >= order.length - 1){ idx = order.length; render(); return }
-  idx++; sel = new Set(); submitted = false; render();
+function nextQuiz(){
+  const p = prog();
+  if(p.idx >= p.order.length - 1){ p.idx = p.order.length; save(); renderQuiz(); return; }
+  p.idx++; save(); renderQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
-function prev(){ if(idx > 0){ idx--; render(); } }
+function prevQuiz(){ const p = prog(); if(p.idx > 0){ p.idx--; save(); renderQuiz(); } }
 
 function renderDone(){
-  $('#progBar').style.width = '100%';
-  $('#progText').textContent = '全部完成';
-  $('#scoreText').textContent = '';
-  qbox.innerHTML = '';
-  qbox.classList.add('hide');
-  $('#foot').classList.add('hide');
-  const wrong = ALL.filter(q => started[q.id] && !started[q.id].ok);
+  const p = prog(), list = qs();
+  const total = p.order.length;
+  const rate = total ? Math.round(p.right / total * 100) : 0;
   let h = '<div class="big"><div style="font-size:13px;color:#7a818c">本次正确率</div>'
-    + '<div class="score">' + Math.round(right / order.length * 100) + '%</div>'
-    + '<div style="font-size:13px;color:#7a818c">答对 ' + right + ' / ' + order.length + '</div>'
+    + '<div class="score">' + rate + '%</div>'
+    + '<div style="font-size:13px;color:#7a818c">答对 ' + p.right + ' / ' + total + (p.mode==='wrong' ? '（错题模式）' : '') + '</div>'
     + '<div class="grid2"><button class="btn" id="btnAgain">再来一遍</button>'
-    + '<button class="btn ghost" id="btnWrong">只刷错题</button></div></div>';
-  if(wrong.length){
-    h += '<div class="card"><div class="stem" style="font-size:15px">错题回顾（' + wrong.length + '）</div>';
-    wrong.forEach(q => {
-      h += '<div class="wrong-item"><div><span class="qnum">' + (q.type==='tf'?'判断 ':'选择 ') + '原题号 ' + q.n + '</span>　' + esc(q.stem) + '</div>'
-        + '<div class="ans">答案：' + q.ans + '</div>'
-        + '<div class="note"><b>注释：</b>' + esc(q.note) + '</div></div>';
+    + '<button class="btn ghost" id="btnWrongOnly">刷错题集（' + p.wrong.length + '）</button></div></div>';
+  const wrongQs = list.filter(q => p.wrong.includes(q.id));
+  if(wrongQs.length){
+    h += '<div class="card"><div class="qhead"><span class="badge warn">错题集</span><span class="qnum">' + wrongQs.length + ' 题</span></div>';
+    wrongQs.forEach(q => {
+      h += '<div class="wq"><div class="t">' + esc(q.stem) + '</div>'
+        + '<div class="ansline">答案：<b>' + (q.ans || '—') + '</b></div>'
+        + (q.note ? '<div class="note"><b>注释：</b>' + esc(q.note) + '</div>' : '') + '</div>';
     });
     h += '</div>';
   }
-  $('#resultBox').innerHTML = h;
-  $('#resultBox').classList.remove('hide');
-  $('#btnAgain').onclick = () => { reset(); };
-  $('#btnWrong').onclick = () => {
-    if(!wrong.length) return;
-    order = wrong.map(q => ALL.indexOf(q));
-    idx = 0; right = 0; done = 0; started = {}; picks = {}; sel = new Set(); submitted = false;
-    $('#resultBox').classList.add('hide');
-    qbox.classList.remove('hide');
-    $('#foot').classList.remove('hide');
-    render();
+  $('#view').innerHTML = h;
+  $('#actionBar').classList.add('hide');
+  $('#btnAgain').onclick = () => {
+    p.order = list.map((_, i) => i);
+    if(p.shuffled) shuffle(p.order);
+    p.idx = 0; p.right = 0; p.done = 0; p.started = {}; p.picks = {};
+    save(); renderQuiz();
+  };
+  $('#btnWrongOnly').onclick = () => { switchMode('wrong'); };
+  $('#hdSub').textContent = '本次结束';
+}
+
+function switchMode(mode){
+  const p = prog(), list = qs();
+  p.mode = mode;
+  if(mode === 'wrong'){
+    p.order = [];
+  } else {
+    p.order = list.map((_, i) => i);
+    if(p.shuffled) shuffle(p.order);
+  }
+  p.idx = 0; p.right = 0; p.done = 0; p.started = {}; p.picks = {};
+  save();
+  if(ui.tab !== 'quiz'){ ui.tab = 'quiz'; switchTab('quiz'); return; }
+  renderQuiz();
+}
+
+/* ---------------- 错题集 ---------------- */
+function renderWrong(){
+  $('#segMode').style.display = 'none';
+  $('#actionBar').classList.add('hide');
+  const bank = curBank(), p = prog(), list = qs();
+  const wrongQs = list.filter(q => p.wrong.includes(q.id));
+  $('#hdTitle').textContent = '错题集';
+  $('#hdSub').textContent = bank.name + ' · ' + wrongQs.length + ' 题';
+  let h = '';
+  if(!wrongQs.length){
+    h = '<div class="card"><div class="empty">还没有错题<br>刷题时答错的题会自动进来</div></div>';
+    $('#view').innerHTML = h; return;
+  }
+  h += '<div class="card"><div class="row"><div><b style="font-size:14px">共 ' + wrongQs.length + ' 道错题</b><div class="meta2" style="font-size:12px;color:#7a818c">答对后自动移出</div></div>'
+    + '<button class="btn sm" id="wStart">开始刷错题</button></div></div>';
+  h += '<div class="card">';
+  wrongQs.forEach((q, i) => {
+    h += '<div class="wq">'
+      + '<div class="qhead"><span class="badge ' + (q.type==='tf'?'tf':'') + '">' + (q.type==='tf'?'判断题':'选择题') + '</span>'
+      + '<span class="qnum">题号 ' + q.n + '</span>'
+      + '<span style="flex:1"></span><button class="btn sm ghost" data-rm="' + q.id + '">移出</button></div>'
+      + '<div class="t">' + esc(q.stem) + '</div>';
+    q.opts.forEach(([k, t]) => {
+      const isAns = q.type === 'tf' ? (k === q.ans) : (q.ans || '').includes(k);
+      if(isAns) h += '<div style="font-size:13.5px;color:#16a34a">✓ ' + (q.type==='tf' ? esc(t) : k + '、' + esc(t)) + '</div>';
+    });
+    h += '<div class="ansline">正确答案：<b>' + (q.ans || '—') + '</b></div>'
+      + (q.note ? '<div class="note"><b>注释：</b>' + esc(q.note) + '</div>' : '') + '</div>';
+  });
+  h += '</div>';
+  h += '<div class="card"><button class="btn danger" id="wClear" style="width:100%">清空错题集</button></div>';
+  $('#view').innerHTML = h;
+
+  $('#wStart').onclick = () => switchMode('wrong');
+  $('#wClear').onclick = () => { if(confirm('清空本题库的错题集？')){ p.wrong = []; save(); renderWrong(); } };
+  $('#view').querySelectorAll('[data-rm]').forEach(b => {
+    b.onclick = () => { removeWrong(b.dataset.rm); save(); renderWrong(); };
+  });
+}
+
+/* ---------------- 题库管理 / 导入 ---------------- */
+function renderBanks(){
+  $('#segMode').style.display = 'none';
+  $('#actionBar').classList.add('hide');
+  $('#hdTitle').textContent = '题库';
+  $('#hdSub').textContent = '点题库切换，滑到底导入新题库';
+  const banks = [builtinBank()].concat(st.banks);
+  let h = '';
+  banks.forEach(b => {
+    const n = (b.mc||[]).length + (b.tf||[]).length;
+    const pr = st.prog[b.id] || {};
+    const wrongN = (pr.wrong || []).length;
+    const doneN = pr.done || 0;
+    const on = b.id === st.active;
+    h += '<div class="card bank ' + (on?'on':'') + '" data-bank="' + b.id + '">'
+      + '<div class="row"><div><div class="nm">' + esc(b.name) + (on ? ' <span class="badge">当前</span>' : '') + '</div>'
+      + '<div class="meta2">选择 ' + (b.mc||[]).length + ' · 判断 ' + (b.tf||[]).length + (b.code&&b.code.length ? ' · 简答 ' + b.code.length : '') + ' · 错题 ' + wrongN + (doneN ? ' · 已答 ' + doneN : '') + '</div></div>'
+      + (b.builtin ? '' : '<button class="btn sm ghost" data-del="' + b.id + '">删除</button>')
+      + '</div></div>';
+  });
+
+  h += '<div class="card"><div class="qhead"><span class="badge">导入题库</span></div>'
+    + '<div class="tip">支持 文本 txt、Word doc/docx、以及刷题库导出的 json。选择题要有 A、B、C 选项行，答案行写成「答案：ABC」或「正确答案：对」，有「解析：/注释：」也会被抓进来。</div>'
+    + '<div class="row" style="margin-top:10px">'
+    + '<label class="btn" style="text-align:center;margin:0">选文件<input type="file" id="filePick" accept=".txt,.doc,.docx,.json,.md,text/plain"></label>'
+    + '</div>'
+    + '<div style="margin-top:10px"><textarea id="pasteBox" placeholder="也可以直接把题目文字粘贴到这里…"></textarea>'
+    + '<div class="row" style="margin-top:8px"><input id="bankName" placeholder="题库名字（可不填）" style="flex:1;border:1.5px solid #dce1ea;border-radius:10px;padding:10px;font-size:13px;outline:none">'
+    + '<button class="btn sm" id="parsePaste">识别并预览</button></div></div>'
+    + '<div id="previewBox"></div>'
+    + '</div>'
+    + '<div class="card"><div class="row"><button class="btn sm ghost" id="btnExport">导出当前题库 JSON</button><span class="tip" style="margin:0">可留作备份，也能导入回刷题库</span></div></div>';
+
+  $('#view').innerHTML = h;
+
+  $('#view').querySelectorAll('.bank').forEach(el => {
+    el.onclick = (e) => {
+      if(e.target.dataset.del) return;
+      const id = el.dataset.bank;
+      if(id === st.active) return;
+      st.active = id; save(); switchTab('quiz');
+    };
+  });
+  $('#view').querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = (e) => {
+      e.stopPropagation();
+      const id = b.dataset.del;
+      const bk = st.banks.find(x => x.id === id);
+      if(confirm('删除题库「' + bk.name + '」？错题和进度也一起没了')){
+        st.banks = st.banks.filter(x => x.id !== id);
+        delete st.prog[id];
+        if(st.active === id) st.active = 'builtin';
+        save(); renderBanks();
+      }
+    };
+  });
+  const ex = $('#btnExport');
+  if(ex) ex.onclick = () => {
+    const b = curBank();
+    const data = JSON.stringify({ name: b.name, mc: b.mc || [], tf: b.tf || [], code: b.code || [] }, null, 1);
+    const blob = new Blob([data], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = b.name + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+  $('#filePick').onchange = async (e) => {
+    const f = e.target.files[0];
+    if(!f) return;
+    e.target.value = '';
+    try{
+      const text = await readAnyFile(f);
+      if(!text) return;
+      const parsed = parseBankText(text);
+      showPreview(parsed, f.name.replace(/\.[^.]+$/, ''));
+    }catch(err){ alert('读取失败：' + (err && err.message ? err.message : err)); }
+  };
+  $('#parsePaste').onclick = () => {
+    const text = $('#pasteBox').value.trim();
+    if(!text){ alert('先粘贴点题目文字'); return; }
+    showPreview(parseBankText(text), '粘贴的题库');
+  };
+  if(ui.preview) showPreview(ui.preview.bank, ui.preview.name, true);
+}
+
+function showPreview(bank, name){
+  ui.preview = { bank, name };
+  const box = $('#previewBox');
+  if(!box) return;
+  if(!bank.mc.length && !bank.tf.length){
+    box.innerHTML = '<div class="preview">没识别出题目。检查一下：题号要像「1、」，选项要像「A、」，答案要像「答案：A」。</div>';
+    return;
+  }
+  const noAns = bank.mc.filter(q => !q.ans).length + bank.tf.filter(q => !q.ans).length;
+  let h = '<div class="preview"><b>' + esc(name) + '</b><br>识别到 选择 ' + bank.mc.length + ' 题、判断 ' + bank.tf.length + ' 题'
+    + (noAns ? '（其中 ' + noAns + ' 题没找到答案，会标成「未提供答案」）' : '') + '<br>'
+    + '预览：<div style="margin-top:4px;color:#333">' + esc((bank.mc[0] || bank.tf[0]).stem.slice(0, 60)) + ' …</div>'
+    + '<div class="row" style="margin-top:8px"><input id="pvName" value="' + esc(name) + '" style="flex:1;border:1.5px solid #dce1ea;border-radius:8px;padding:8px;font-size:13px">'
+    + '<button class="btn sm" id="pvAdd">加入题库</button></div></div>';
+  box.innerHTML = h;
+  $('#pvAdd').onclick = () => {
+    const nm = ($('#pvName').value || name).trim() || '导入题库';
+    const id = 'b' + Date.now().toString(36);
+    st.banks.push({ id, name: nm, mc: bank.mc, tf: bank.tf, code: [] });
+    st.active = id;
+    ui.preview = null;
+    save();
+    alert('已导入「' + nm + '」，共 ' + (bank.mc.length + bank.tf.length) + ' 题');
+    switchTab('quiz');
   };
 }
 
-function reset(){
-  order = ALL.map((_,i)=>i);
-  if(shuffled) shuffle(order);
-  idx = 0; right = 0; done = 0; started = {}; wrongList = []; picks = {}; sel = new Set(); submitted = false;
-  $('#resultBox').classList.add('hide');
-  qbox.classList.remove('hide');
-  $('#foot').classList.remove('hide');
-  saveState();
-  render();
+/* ---------------- 文本解析 ---------------- */
+function decodeEntities(s){
+  return s.replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&')
+    .replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&#(\d+);/g, (m,d) => String.fromCharCode(+d));
+}
+function htmlToText(html){
+  html = html.replace(/<!--[\s\S]*?-->/g,'').replace(/<head[\s\S]*?<\/head>/gi,'').replace(/<xml[\s\S]*?<\/xml>/gi,'');
+  html = html.replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<script[\s\S]*?<\/script>/gi,'');
+  html = html.replace(/<(br|\/p|\/div|\/tr|\/h\d|\/li|\/table)[^>]*>/gi,'\n');
+  html = html.replace(/<td[^>]*>/gi,' ');
+  html = html.replace(/<[^>]+>/g,'');
+  return decodeEntities(html);
+}
+function decodeBytes(buf){
+  const head = new TextDecoder('latin1').decode(new Uint8Array(buf).slice(0, 2000)).toLowerCase();
+  let enc = 'utf-8';
+  if(/charset\s*=\s*["']?(gbk|gb2312|gb18030)/.test(head)) enc = 'gb18030';
+  try{ return new TextDecoder(enc).decode(buf); }
+  catch(e){ return new TextDecoder('utf-8').decode(buf); }
+}
+async function readDocx(buf){
+  const dv = new DataView(buf);
+  let eocd = -1;
+  for(let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 65557); i--){
+    if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  }
+  if(eocd < 0) throw new Error('不是有效的 docx 文件');
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder('utf-8');
+  for(let k = 0; k < count; k++){
+    const method = dv.getUint16(off + 10, true);
+    const compSize = dv.getUint32(off + 20, true);
+    const nameLen = dv.getUint16(off + 28, true);
+    const extraLen = dv.getUint16(off + 30, true);
+    const cmtLen = dv.getUint16(off + 32, true);
+    const localOff = dv.getUint32(off + 42, true);
+    const name = dec.decode(new Uint8Array(buf, off + 46, nameLen));
+    off += 46 + nameLen + extraLen + cmtLen;
+    if(name === 'word/document.xml'){
+      const lNameLen = dv.getUint16(localOff + 26, true);
+      const lExtraLen = dv.getUint16(localOff + 28, true);
+      const start = localOff + 30 + lNameLen + lExtraLen;
+      const data = new Uint8Array(buf, start, compSize);
+      if(method === 0) return dec.decode(data);
+      if(typeof DecompressionStream === 'undefined') throw new Error('这个系统版本不支持解压 docx，先另存成 txt 再导入');
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return await new Response(stream).text();
+    }
+  }
+  throw new Error('docx 里找不到正文');
+}
+async function readAnyFile(f){
+  const name = (f.name || '').toLowerCase();
+  const buf = await f.arrayBuffer();
+  if(name.endsWith('.json')){
+    const j = JSON.parse(decodeBytes(buf));
+    return JSON.stringify(j); // 交给 parseBankText 里的 JSON 分支
+  }
+  if(name.endsWith('.docx')){
+    let xml = await readDocx(buf);
+    xml = xml.replace(/<w:tab\/>/g, '\t').replace(/<\/w:p>/g, '\n').replace(/<w:br\/>/g, '\n');
+    return decodeEntities(xml.replace(/<[^>]+>/g, ''));
+  }
+  if(name.endsWith('.doc')){
+    return htmlToText(decodeBytes(buf));
+  }
+  return decodeBytes(buf);
 }
 
-$('#btnMain').onclick = () => { if(submitted){ next(); } else { submit(); } };
-$('#btnPrev').onclick = prev;
-$('#btnOrder').onclick = () => {
-  shuffled = !shuffled;
-  if(shuffled && !done){ shuffle(order); idx = 0; render(); }
-  syncBtn();
-};
+function parseBankText(text){
+  // JSON 格式（刷题库导出）
+  try{
+    const j = JSON.parse(text);
+    if(j && (j.mc || j.tf)){
+      const mc = (j.mc || []).map((q, i) => ({ n: q.n || i+1, stem: q.stem || '', opts: q.opts || [], ans: q.ans || '', note: q.note || '' }));
+      const tf = (j.tf || []).map((q, i) => ({ n: q.n || i+1, stem: q.stem || '', ans: q.ans || '', note: q.note || '' }));
+      return { mc, tf };
+    }
+  }catch(e){}
 
-// 简答视图
+  const raw = String(text).replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').replace(/\u3000/g, ' ');
+  const lines = raw.split('\n').map(s => s.trim());
+  const qs = [];
+  let cur = null;
+
+  const flush = () => {
+    if(!cur) return;
+    cur.stem = cur.stem.replace(/\s+/g, ' ').trim();
+    if(cur.opts.length >= 2){
+      cur.type = 'mc';
+      cur.opts = cur.opts.map(o => [o[0], o[1].replace(/\s+/g, ' ').trim()]);
+    } else {
+      cur.type = 'tf';
+      cur.opts = [];
+    }
+    if(cur.ans == null) cur.ans = '';
+    if(cur.type === 'mc') cur.ans = normAns(cur.ans);
+    else cur.ans = normAnsTF(cur.ans);
+    // 没有选项、又带「（1）」「（10分）」小问的，是简答/编程题，不放进判断题
+    const isEssay = cur.type === 'tf' && !cur.ans && (/[（(]\s*\d+\s*[)）]/.test(cur.stem) || /分\s*[)）]\s*$/.test(cur.stem));
+    if(cur.stem && !isEssay) qs.push(cur);
+    cur = null;
+  };
+
+  for(let i = 0; i < lines.length; i++){
+    let l = lines[i];
+    if(!l) continue;
+    // 分节标题
+    if(/^[一二三四五六七八九十]+\s*[、.．]/.test(l) && /(选择|判断|填空|简答|编程|计算|论述|问答|多项|单项)/.test(l) && l.length < 40){ flush(); continue; }
+    if(/^(单项选择|多项选择|不定项选择|判断题|选择题)\s*$/.test(l)){ flush(); continue; }
+    // 答案行
+    let m = l.match(/^(?:【)?(?:正确)?(?:参考)?答案(?:】)?\s*[：:]\s*(.*)$/);
+    if(m && cur){ cur.ans = m[1].trim(); continue; }
+    // 解析行
+    m = l.match(/^(?:【)?(?:解析|注释|说明|分析|详解|答案解析)(?:】)?\s*[：:]\s*(.*)$/);
+    if(m && cur){ cur.note = (cur.note ? cur.note + '\n' : '') + m[1]; continue; }
+    // 新题
+    m = l.match(/^(\d{1,3})\s*[、.．)）]\s*(.*)$/);
+    if(m){
+      flush();
+      cur = { n: +m[1], stem: m[2] || '', opts: [], ans: '', note: '' };
+      continue;
+    }
+    if(!cur) continue;
+    // 选项
+    m = l.match(/^([A-Ha-h])\s*[、.．)）]\s*(.*)$/);
+    if(m && (m[2] || l.length <= 3)){ cur.opts.push([m[1].toUpperCase(), m[2] || '']); continue; }
+    // 续行：有选项就接在最后一个选项后面，否则接题干
+    if(cur.opts.length) cur.opts[cur.opts.length-1][1] += ' ' + l;
+    else cur.stem += ' ' + l;
+  }
+  flush();
+
+  // 题干末尾括号里直接写了答案的（如「…是( A )」）
+  qs.forEach(q => {
+    if(q.ans) return;
+    const m = q.stem.match(/[（(]\s*([A-H]{1,4})\s*[)）]\s*$/);
+    if(m) q.ans = q.type === 'mc' ? normAns(m[1]) : normAnsTF(m[1]);
+  });
+
+  const mc = [], tf = [];
+  qs.forEach(q => {
+    const item = { n: q.n, stem: q.stem, ans: q.ans, note: q.note || '' };
+    if(q.type === 'mc'){ item.opts = q.opts; mc.push(item); }
+    else { tf.push(item); }
+  });
+  return { mc, tf };
+}
+function normAnsTF(a){
+  if(!a) return '';
+  const s = String(a).replace(/\s/g,'');
+  if(/^(对|正确|√|T|TRUE|是|A|1)$/i.test(s)) return '对';
+  if(/^(错|错误|×|X|F|FALSE|否|B|0)$/i.test(s)) return '错';
+  if(/正确/.test(s)) return '对';
+  if(/错误/.test(s)) return '错';
+  return '';
+}
+
+/* ---------------- 简答 ---------------- */
 function renderCode(){
+  $('#segMode').style.display = 'none';
+  $('#actionBar').classList.add('hide');
+  const bank = curBank();
+  $('#hdTitle').textContent = '简答';
+  $('#hdSub').textContent = bank.name + ' · ' + ((bank.code || []).length) + ' 题';
+  const list = bank.code || [];
+  if(!list.length){ $('#view').innerHTML = '<div class="card"><div class="empty">这个题库没有简答题</div></div>'; return; }
   let h = '';
-  DATA.code.forEach(c => {
+  list.forEach(c => {
     h += '<div class="card"><div class="qhead"><span class="badge">编程简答</span><span class="qnum">第 ' + c.n + ' 题</span></div>'
       + '<div class="qstem">' + esc(c.stem) + '</div>'
       + '<details><summary>查看参考答案（带注释）</summary><pre>' + esc(c.code) + '</pre></details></div>';
   });
-  $('#viewCode').innerHTML = h;
+  $('#view').innerHTML = h;
 }
 
-$('#tabQuiz').onclick = () => switchView('quiz');
-$('#tabCode').onclick = () => switchView('code');
-function switchView(v){
-  $('#tabQuiz').classList.toggle('on', v==='quiz');
-  $('#tabCode').classList.toggle('on', v==='code');
-  $('#viewQuiz').classList.toggle('hide', v!=='quiz');
-  $('#viewCode').classList.toggle('hide', v!=='code');
-  $('#foot').style.display = v==='quiz' ? 'flex' : 'none';
+/* ---------------- 导航 ---------------- */
+function switchTab(tab){
+  ui.tab = tab;
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  if(tab === 'quiz') renderQuiz();
+  else if(tab === 'wrong') renderWrong();
+  else if(tab === 'banks') renderBanks();
+  else if(tab === 'code') renderCode();
+  window.scrollTo(0, 0);
 }
+document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
 
-loadState();
-render();
-renderCode();
-$('#btnReset').onclick = () => { if(confirm('清空所有答题进度，重新开始？')){ localStorage.removeItem(KEY); reset(); } };
+$('#btnMain').onclick = () => {
+  const q = curQ();
+  if(!q) return;
+  const p = prog();
+  if(p.started[q.id]) nextQuiz(); else submitQuiz();
+};
+$('#btnPrev').onclick = prevQuiz;
+$('#btnShuffle').onclick = () => {
+  const p = prog();
+  p.shuffled = !p.shuffled;
+  if(!p.done){
+    if(p.mode === 'wrong'){
+      const list = qs();
+      p.order = list.map((q,i)=>({q,i})).filter(o => p.wrong.includes(o.q.id)).map(o => o.i);
+    } else p.order = qs().map((_, i) => i);
+    if(p.shuffled) shuffle(p.order);
+    p.idx = 0;
+  } else {
+    alert('本次答题已开始，随机/顺序的改动会用在下一次');
+  }
+  save(); renderQuiz();
+};
+$('#segAll').onclick = () => switchMode('all');
+$('#segWrong').onclick = () => switchMode('wrong');
+
+/* ---------------- 启动 ---------------- */
+load();
+switchTab('quiz');
+save();
 if('serviceWorker' in navigator){ window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 </script>
 </body>
