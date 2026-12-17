@@ -167,8 +167,16 @@ function load(){
 /* ---------------- 题库模型 ---------------- */
 function allQs(bank){
   const out = [];
-  (bank.mc || []).forEach(q => out.push({ id:'M'+q.n, type:'mc', n:q.n, stem:q.stem, opts:q.opts, ans:q.ans || '', note:q.note || '' }));
-  (bank.tf || []).forEach(q => out.push({ id:'T'+q.n, type:'tf', n:q.n, stem:q.stem, opts:[['对','对'],['错','错']], ans:q.ans || '', note:q.note || '' }));
+  const seen = {};
+  const uniq = id => {
+    if(!seen[id]){ seen[id] = 1; return id; }
+    let k = 2;
+    while(seen[id + '_' + k]) k++;
+    seen[id + '_' + k] = 1;
+    return id + '_' + k;
+  };
+  (bank.mc || []).forEach(q => out.push({ id: uniq(q.id || ('M'+q.n)), type:'mc', n:q.n, stem:q.stem, opts:q.opts, ans:q.ans || '', note:q.note || '' }));
+  (bank.tf || []).forEach(q => out.push({ id: uniq(q.id || ('T'+q.n)), type:'tf', n:q.n, stem:q.stem, opts:[['对','对'],['错','错']], ans:q.ans || '', note:q.note || '' }));
   return out;
 }
 function qs(){ return allQs(curBank()); }
@@ -647,8 +655,8 @@ function parseBankText(text){
   try{
     const j = JSON.parse(text);
     if(j && (j.mc || j.tf)){
-      const mc = (j.mc || []).map((q, i) => ({ n: q.n || i+1, stem: q.stem || '', opts: q.opts || [], ans: q.ans || '', note: q.note || '' }));
-      const tf = (j.tf || []).map((q, i) => ({ n: q.n || i+1, stem: q.stem || '', ans: q.ans || '', note: q.note || '' }));
+      const mc = (j.mc || []).map((q, i) => ({ id: q.id || '', n: q.n || i+1, stem: q.stem || '', opts: q.opts || [], ans: q.ans || '', note: q.note || '' }));
+      const tf = (j.tf || []).map((q, i) => ({ id: q.id || '', n: q.n || i+1, stem: q.stem || '', ans: q.ans || '', note: q.note || '' }));
       return { mc, tf };
     }
   }catch(e){}
