@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>免费图床试了一圈，最后我把图片又塞回了仓库 | MYTH 的博客</title>
+    <meta name="description" content="小博客配图，本地存着比图床省心">
+    <meta property="og:title" content="免费图床试了一圈，最后我把图片又塞回了仓库 | MYTH 的博客">
+    <meta property="og:description" content="小博客配图，本地存着比图床省心">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://hjtr7mymht-dot.github.io/blog/posts/free-image-host-vs-repo-images.html">
+    <link rel="alternate" type="application/rss+xml" title="MYTH 的博客" href="../feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            var t = localStorage.getItem('theme');
+            if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', t);
+            // 入场动画只在 JS 可用时生效；blog.js 没跑起来就 3.5 秒后自动取消隐藏
+            document.documentElement.classList.add('js-anim');
+            setTimeout(function () {
+                if (!window.__blogReady) document.documentElement.classList.remove('js-anim');
+            }, 3500);
+        })();
+    </script>
+    <link rel="stylesheet" href="../assets/blog.css">
+</head>
+<body>
+<nav id="navbar">
+    <div class="nav-inner">
+        <a href="../../index.html" class="nav-logo">
+            <span class="logo-icon">M</span>
+            MYTH
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../index.html#about">关于</a></li>
+            <li><a href="../../index.html#repos">GitHub</a></li>
+            <li><a href="../../index.html#wechat">公众号</a></li>
+            <li><a href="../index.html" class="">博客</a></li>
+            <li><a href="../../index.html#contact">联系</a></li>
+        </ul>
+        <button class="nav-toggle" id="navToggle" aria-label="菜单">
+            <span></span><span></span><span></span>
+        </button>
+        <button class="nav-theme-toggle" id="themeToggle" aria-label="切换主题">
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="19.78" y1="4.22" x2="18.36" y2="5.64"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/></svg>
+        </button>
+    </div>
+</nav>
+<main class="container post-main">
+    <a class="back-link" href="../index.html">← 返回博客首页</a>
+    <article class="post-article">
+        <header class="post-header fade-up">
+            <div class="post-card-meta">
+                <time datetime="2026-12-21">2026 年 12 月 21 日</time>
+                <span class="tag">AI工具评测</span><span class="tag">真实记录</span>
+            </div>
+            <h1>免费图床试了一圈，最后我把图片又塞回了仓库</h1>
+            <p class="post-lede">小博客配图，本地存着比图床省心</p>
+        </header>
+        <div class="prose fade-up">
+<p>博客写到第十几篇，配图一直用的是便宜办法：图片直接丢在站点的 <code>images/&lt;日期&gt;/</code> 目录里，正文写相对路径，提交的时候跟 Markdown 一起走。够简单，我心里却一直惦记着一件事——图片放在仓库里到底算不算正经做法？万一仓库越来越大，或者哪天想在外面引个图，是不是就傻了。于是这段时间把常见的几类免费方案都摸了一遍，没做什么严谨压测，就记一下手感。</p>
+<h2 id="第一类把仓库本身当图床">第一类：把仓库本身当图床</h2>
+<p>这条路我用得最久，因为它零成本。图跟文章在同一个地方，本地写完直接看得到效果，不依赖外部服务；不用担心哪天图床跑路、外链变成 404。构建脚本也只认相对路径，什么额外配置都不用加。</p>
+<p>代价也真实。每张图都会进 git 历史，删掉的图其实还躺在里面，仓库只增不减；图片一多，每次提交都带着一堆二进制，diff 也变得没法看。再加上我这边直连 github.com 本来就不太顺，提交体积一大就更容易卡。所以它的上限很明显：图少、图小的时候近乎完美，多了就麻烦。</p>
+<h2 id="第二类免费图床网站">第二类：免费图床网站</h2>
+<p>上手最舒服的是这一类。注册个号，把图拖进去，复制个链接就完事，编辑器里什么都不用操心。文章里贴几十张图也不会撑大仓库。</p>
+<p>问题是它稳定得看运气。免费的东西，限流、改外链策略、突然清号，这些事都说不准，而且不是你能控制的。图片挂在别人域名下，国内打开快不快也不归你决定。我最怕的是有一天打开自己博客发现一整排死图，还得一篇篇回去补。所以这类我只敢当临时插图用，从没把它当作唯一存放的地方。</p>
+<h2 id="第三类对象存储的免费额度">第三类：对象存储的免费额度</h2>
+<p>这是最像「正经方案」的一类。自己的 bucket、自己的密钥，可以挂自定义域名，对象多了也不心虚。免费额度对个人博客这种访问量一般够用。</p>
+<p>但配置成本也最高。密钥、权限、跨域、缓存，一样都不能少；国内云厂商想绑自己的域名，往往还绕不开备案这道坎；海外的那几家虽然省事，国内访问走什么线路好不好，我没实测过，不敢瞎下结论。对一个每篇就一两张图的小站来说，这套东西我感觉是杀鸡用牛刀。</p>
+<h2 id="我最后的判断">我最后的判断</h2>
+<p>图少、图小、只在自己的站点里用——现在这样的情况，我继续走本地相对路径，图片跟着文章一起提交。它不完美，但每一步都在我手里。</p>
+<p>真到了某个节点，比如同一张图要在公众号、小红书、论坛到处贴，或者单张图体积撑不住了，那再上对象存储，自己管域名和权限，比指望免费图床靠谱。</p>
+<p>顺手留个小办法：不管现在用哪种，原图和 Markdown 源文件都留一份在自己本地，正文里的图片地址尽量保持一致好替换。哪天要整体搬家，写个脚本扫一遍 <code>src</code> 就行，别到时候手改几十篇。</p>
+<p>说到底，图床解决的是「链接问题」，不是「存图问题」。小博客最容易犯的错，是把唯一的一份图交给一个随时可能消失的免费服务。我现在宁可麻烦一点，也不冒这个险。</p>
+        </div>
+    </article>
+    <div class="post-nav"><a class="post-nav-link next" href="walk-7km-coding-rhythm.html"><span>更早一篇</span><strong>每天七公里，是我写代码的另一半</strong></a></div>
+</main>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p>© 2026 MYTH · 用 Python 生成的静态博客</p>
+        <div class="footer-links">
+            <a href="../../index.html">首页</a>
+            <a href="../../index.html#repos">开源项目</a>
+            <a href="https://github.com/hjtr7mymht-dot" target="_blank" rel="noopener">GitHub</a>
+            <a href="../feed.xml">RSS</a>
+        </div>
+    </div>
+</footer>
+<script src="../assets/blog.js"></script>
+</body>
+</html>
