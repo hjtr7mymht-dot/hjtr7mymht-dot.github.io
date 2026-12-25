@@ -468,9 +468,15 @@ function renderWrong(){
   $('#view').innerHTML = h;
 
   $('#wStart').onclick = () => switchMode('wrong');
-  $('#wClear').onclick = () => { if(confirm('清空本题库的错题集？')){ p.wrong = []; save(); renderWrong(); } };
+  $('#wClear').onclick = () => {
+    if(confirm('清空本题库的错题集？')){
+      const ids = p.wrong.slice();
+      p.wrong = []; save(); renderWrong();
+      ids.forEach(id => recordStatus(id, true));
+    }
+  };
   $('#view').querySelectorAll('[data-rm]').forEach(b => {
-    b.onclick = () => { removeWrong(b.dataset.rm); save(); renderWrong(); };
+    b.onclick = () => { removeWrong(b.dataset.rm); save(); renderWrong(); recordStatus(b.dataset.rm, true); };
   });
 }
 
@@ -486,7 +492,8 @@ function renderBanks(){
     const n = (b.mc||[]).length + (b.tf||[]).length;
     const pr = st.prog[b.id] || {};
     const wrongN = (pr.wrong || []).length;
-    const doneN = pr.done || 0;
+    const syncN = Object.keys((st.syncQ || {})[b.id] || {}).length;
+    const doneN = Math.max(pr.done || 0, syncN);
     const on = b.id === st.active;
     h += '<div class="card bank ' + (on?'on':'') + '" data-bank="' + b.id + '">'
       + '<div class="row"><div><div class="nm">' + esc(b.name) + (on ? ' <span class="badge">当前</span>' : '') + '</div>'
@@ -762,7 +769,7 @@ function normAnsTF(a){
 
 
 /* ---------------- 云同步（GitHub 仓库文件） ---------------- */
-let pushTimer = null;
+let pushTimer = null, syncTimer = null, syncing = false, syncFailN = 0;
 function b64utf8(str){ return btoa(unescape(encodeURIComponent(str))); }
 function unb64utf8(c){ return decodeURIComponent(escape(atob(String(c).replace(/\s/g, '')))); }
 function ghHeaders(){
@@ -771,12 +778,13 @@ function ghHeaders(){
 function recordStatus(qid, ok){
   if(!st.syncQ[st.active]) st.syncQ[st.active] = {};
   st.syncQ[st.active][qid] = { ok: !!ok, ts: Date.now() };
+  save();
   schedulePush();
 }
 function schedulePush(){
   if(!st.sync.token) return;
   clearTimeout(pushTimer);
-  pushTimer = setTimeout(() => { doSync(false); }, 2000);
+  pushTimer = setTimeout(() => { pushTimer = null; doSync(false); }, 1500);
 }
 function mergeSync(a, b){
   const out = {};
@@ -807,18 +815,23 @@ function seedSyncQ(){
     w.forEach(qid => { if(!st.syncQ[bid][qid]) st.syncQ[bid][qid] = { ok:false, ts: 0 }; });
   }
 }
-async function doSync(manual){
+async function doSync(manual, tries){
   if(!st.sync.token){ if(manual) alert('先在题库页填 GitHub token'); return; }
+  if(syncing) return;
+  syncing = true;
+  tries = tries || 0;
   seedSyncQ();
   syncMsg('同步中…');
   try{
     const url = 'https://api.github.com/repos/' + st.sync.repo.trim() + '/contents/' + st.sync.path.trim();
     let sha = null, remoteBanks = null;
-    const r = await fetch(url + '?t=' + Date.now(), { headers: ghHeaders() });
+    const r = await fetch(url + '?t=' + Date.now(), { headers: ghHeaders(), cache: 'no-store' });
     if(r.status === 200){
       const j = await r.json();
       sha = j.sha;
       try{ const d = JSON.parse(unb64utf8(j.content)); remoteBanks = d.banks || {}; }catch(e){ remoteBanks = {}; }
+    } else if(r.status === 401 || r.status === 403){
+      throw new Error('token 无效或没权限 HTTP ' + r.status);
     } else if(r.status !== 404){
       throw new Error('读取失败 HTTP ' + r.status);
     }
@@ -827,11 +840,16 @@ async function doSync(manual){
     applySyncQ();
     const body = { message: 'sync ' + new Date().toISOString(), content: b64utf8(JSON.stringify({ v: 1, ts: Date.now(), banks: merged })) };
     if(sha) body.sha = sha;
-    const w = await fetch(url, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders()), body: JSON.stringify(body) });
+    const w = await fetch(url, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders()), body: JSON.stringify(body), keepalive: true });
+    if(w.status === 409 || w.status === 422){
+      if(tries < 2){ syncing = false; return doSync(manual, tries + 1); }
+      throw new Error('另一台设备同时在写，稍后自动重试');
+    }
     if(!w.ok){
       const err = await w.json().catch(() => ({}));
       throw new Error('写入失败 HTTP ' + w.status + ' ' + (err.message || ''));
     }
+    syncFailN = 0;
     st.sync.last = Date.now();
     save();
     syncMsg('已同步 ' + new Date(st.sync.last).toLocaleTimeString());
@@ -842,8 +860,21 @@ async function doSync(manual){
   }catch(e){
     syncMsg('同步失败：' + (e.message || e));
     if(manual) alert('同步失败：' + (e.message || e));
+    if(!syncTimer && syncFailN < 5){
+      syncFailN++;
+      syncTimer = setTimeout(() => { syncTimer = null; doSync(false); }, Math.min(30000, 5000 * syncFailN));
+    }
+  }finally{
+    syncing = false;
   }
 }
+function flushSync(){
+  if(!st.sync.token || !pushTimer) return;
+  clearTimeout(pushTimer); pushTimer = null;
+  doSync(false);
+}
+window.addEventListener('pagehide', flushSync);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') flushSync(); });
 
 /* ---------------- 简答 ---------------- */
 function renderCode(){
@@ -902,6 +933,7 @@ $('#segWrong').onclick = () => switchMode('wrong');
 
 /* ---------------- 启动 ---------------- */
 load();
+seedSyncQ();
 applySyncQ();
 switchTab('quiz');
 save();
