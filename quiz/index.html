@@ -123,7 +123,7 @@ const BUILTIN5 = {"name": "工业互联网标识解析", "mc": [{"id": "M1", "n"
 const KEY = 'gwds-v2';
 
 /* ---------------- 状态 ---------------- */
-let st = { banks: [], active: 'builtin', prog: {}, syncQ: {}, sync: { token: '', repo: 'hjtr7mymht-dot/quiz-sync', path: 'quiz/progress.json', last: 0 } };
+let st = { banks: [], active: 'builtin', hiddenBanks: [], prog: {}, syncQ: {}, sync: { token: '', repo: 'hjtr7mymht-dot/quiz-sync', path: 'quiz/progress.json', last: 0 } };
 let ui = { tab: 'quiz', shuffle: false, preview: null, parsedName: '' };
 
 function builtinBank(){
@@ -142,6 +142,7 @@ function getBank(id){
   if(id === 'builtin5') return builtinBank5();
   return st.banks.find(b => b.id === id);
 }
+function activeBanks(){ return builtinBanks().filter(b => !st.hiddenBanks.includes(b.id)); }
 function curBank(){ return getBank(st.active) || builtinBank(); }
 function blankProg(){ return { order:[], idx:0, right:0, done:0, started:{}, picks:{}, wrong:[], mode:'all', shuffled:false }; }
 function prog(){ if(!st.prog[st.active]) st.prog[st.active] = blankProg(); return st.prog[st.active]; }
@@ -154,7 +155,8 @@ function load(){
     const s = JSON.parse(localStorage.getItem(KEY) || 'null');
     if(s && s.banks) st = s;
   }catch(e){}
-  if(st.active && !getBank(st.active)) st.active = 'builtin';
+  if(!Array.isArray(st.hiddenBanks)) st.hiddenBanks = [];
+  if(st.active && (st.hiddenBanks.includes(st.active) || !getBank(st.active))) st.active = (activeBanks()[0] || {id:'builtin'}).id;
   if(!st.syncQ) st.syncQ = {};
   if(!st.sync){ st.sync = {}; }
   st.sync.token = st.sync.token || ''; st.sync.repo = st.sync.repo || 'hjtr7mymht-dot/quiz-sync';
@@ -477,7 +479,7 @@ function renderBanks(){
   $('#actionBar').classList.add('hide');
   $('#hdTitle').textContent = '题库';
   $('#hdSub').textContent = '点题库切换，滑到底导入新题库';
-  const banks = builtinBanks().concat(st.banks);
+  const banks = activeBanks().concat(st.banks);
   let h = '';
   banks.forEach(b => {
     const n = (b.mc||[]).length + (b.tf||[]).length;
@@ -489,10 +491,13 @@ function renderBanks(){
     h += '<div class="card bank ' + (on?'on':'') + '" data-bank="' + b.id + '">'
       + '<div class="row"><div><div class="nm">' + esc(b.name) + (on ? ' <span class="badge">当前</span>' : '') + '</div>'
       + '<div class="meta2">选择 ' + (b.mc||[]).length + ' · 判断 ' + (b.tf||[]).length + (b.code&&b.code.length ? ' · 简答 ' + b.code.length : '') + ' · 错题 ' + wrongN + (doneN ? ' · 已答 ' + doneN : '') + '</div></div>'
-      + (b.builtin ? '' : '<button class="btn sm ghost" data-del="' + b.id + '">删除</button>')
+      + '<button class="btn sm ghost" data-del="' + b.id + '">删除</button>'
       + '</div></div>';
   });
 
+  if(st.hiddenBanks.length){
+    h += '<div class="card"><div class="row"><button class="btn sm ghost" id="btnRestoreBanks">恢复内置题库（已删 ' + st.hiddenBanks.length + '）</button><span class="tip" style="margin:0">删掉的内置题库会记在本机</span></div></div>';
+  }
   h += '<div class="card"><div class="qhead"><span class="badge">导入题库</span></div>'
     + '<div class="tip">支持 文本 txt、Word doc/docx、以及刷题库导出的 json。选择题要有 A、B、C 选项行，答案行写成「答案：ABC」或「正确答案：对」，有「解析：/注释：」也会被抓进来。</div>'
     + '<div class="row" style="margin-top:10px">'
@@ -525,15 +530,26 @@ function renderBanks(){
     b.onclick = (e) => {
       e.stopPropagation();
       const id = b.dataset.del;
-      const bk = st.banks.find(x => x.id === id);
-      if(confirm('删除题库「' + bk.name + '」？错题和进度也一起没了')){
-        st.banks = st.banks.filter(x => x.id !== id);
-        delete st.prog[id];
-        if(st.active === id) st.active = 'builtin';
+      const bk = banks.find(x => x.id === id) || st.banks.find(x => x.id === id);
+      if(!bk) return;
+      const tip = bk.builtin ? '（内置题库之后能在「恢复内置题库」里加回来）' : '错题和进度也一起没了';
+      if(confirm('删除题库「' + bk.name + '」？' + tip)){
+        if(bk.builtin){
+          if(!st.hiddenBanks.includes(id)) st.hiddenBanks.push(id);
+        } else {
+          st.banks = st.banks.filter(x => x.id !== id);
+          delete st.prog[id];
+        }
+        if(st.active === id){
+          const rest = activeBanks().concat(st.banks);
+          st.active = rest.length ? rest[0].id : 'builtin';
+        }
         save(); renderBanks();
       }
     };
   });
+  const rb = $('#btnRestoreBanks');
+  if(rb) rb.onclick = () => { st.hiddenBanks = []; save(); renderBanks(); };
   const ex = $('#btnExport');
   if(ex) ex.onclick = () => {
     const b = curBank();
