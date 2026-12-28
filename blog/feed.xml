@@ -6,6 +6,13 @@
     <description>AI 工具拆解、Python 自动化与物联网实践的真实记录。</description>
     <language>zh-cn</language>
     <item>
+      <title>用 GitHub Pages 搭个人站的流水账</title>
+      <link>https://hjtr7mymht-dot.github.io/blog/posts/github-pages-site-build-log.html</link>
+      <guid>https://hjtr7mymht-dot.github.io/blog/posts/github-pages-site-build-log.html</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0800</pubDate>
+      <description>从空仓库到能发文章，中间没那么多技术含量</description>
+    </item>
+    <item>
       <title>免费图床试了一圈，最后我把图片又塞回了仓库</title>
       <link>https://hjtr7mymht-dot.github.io/blog/posts/free-image-host-vs-repo-images.html</link>
       <guid>https://hjtr7mymht-dot.github.io/blog/posts/free-image-host-vs-repo-images.html</guid>
@@ -137,13 +144,6 @@
       <guid>https://hjtr7mymht-dot.github.io/blog/posts/2026-10-24-01.html</guid>
       <pubDate>Sat, 24 Oct 2026 00:00:00 +0800</pubDate>
       <description>昨天下午在实训室，同学接PLC的供电，24V正负接反了。上电那一瞬间，模块冒了一股白烟，全组人往后退了半步，然后开始笑。</description>
-    </item>
-    <item>
-      <title>我忘了自己说过什么，它记得</title>
-      <link>https://hjtr7mymht-dot.github.io/blog/posts/2026-10-23-01.html</link>
-      <guid>https://hjtr7mymht-dot.github.io/blog/posts/2026-10-23-01.html</guid>
-      <pubDate>Fri, 23 Oct 2026 00:00:00 +0800</pubDate>
-      <description>上周有件事我想不起来。摩旅那条线，是从乌海往西拐去额济纳，还是往东走大同，我一点印象都没有。手机相册翻了十几分钟，聊天记录也翻不到。最后我随口问了句我的AI。</description>
     </item>
   </channel>
 </rss>

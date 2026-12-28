@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用 GitHub Pages 搭个人站的流水账 | MYTH 的博客</title>
+    <meta name="description" content="从空仓库到能发文章，中间没那么多技术含量">
+    <meta property="og:title" content="用 GitHub Pages 搭个人站的流水账 | MYTH 的博客">
+    <meta property="og:description" content="从空仓库到能发文章，中间没那么多技术含量">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://hjtr7mymht-dot.github.io/blog/posts/github-pages-site-build-log.html">
+    <link rel="alternate" type="application/rss+xml" title="MYTH 的博客" href="../feed.xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            var t = localStorage.getItem('theme');
+            if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', t);
+            // 入场动画只在 JS 可用时生效；blog.js 没跑起来就 3.5 秒后自动取消隐藏
+            document.documentElement.classList.add('js-anim');
+            setTimeout(function () {
+                if (!window.__blogReady) document.documentElement.classList.remove('js-anim');
+            }, 3500);
+        })();
+    </script>
+    <link rel="stylesheet" href="../assets/blog.css">
+</head>
+<body>
+<nav id="navbar">
+    <div class="nav-inner">
+        <a href="../../index.html" class="nav-logo">
+            <span class="logo-icon">M</span>
+            MYTH
+        </a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="../../index.html">首页</a></li>
+            <li><a href="../../index.html#about">关于</a></li>
+            <li><a href="../../index.html#repos">GitHub</a></li>
+            <li><a href="../../index.html#wechat">公众号</a></li>
+            <li><a href="../index.html" class="">博客</a></li>
+            <li><a href="../../index.html#contact">联系</a></li>
+        </ul>
+        <button class="nav-toggle" id="navToggle" aria-label="菜单">
+            <span></span><span></span><span></span>
+        </button>
+        <button class="nav-theme-toggle" id="themeToggle" aria-label="切换主题">
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="19.78" y1="4.22" x2="18.36" y2="5.64"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/></svg>
+        </button>
+    </div>
+</nav>
+<main class="container post-main">
+    <a class="back-link" href="../index.html">← 返回博客首页</a>
+    <article class="post-article">
+        <header class="post-header fade-up">
+            <div class="post-card-meta">
+                <time datetime="2026-12-28">2026 年 12 月 28 日</time>
+                <span class="tag">开发日志</span><span class="tag">真实记录</span>
+            </div>
+            <h1>用 GitHub Pages 搭个人站的流水账</h1>
+            <p class="post-lede">从空仓库到能发文章，中间没那么多技术含量</p>
+        </header>
+        <div class="prose fade-up">
+<p>这篇不写什么架构取舍，就是把搭站这件事从头到尾复盘一遍。顺序大概就是：先有个仓库，再有个能双击打开的页面，然后挂上 Pages，最后把发文章这条线接通。中间有一些绕路，我当时没记笔记，现在凭记忆捋一遍。</p>
+<h2 id="先有页面再谈托管">先有页面，再谈托管</h2>
+<p>最开始那版站点就是一个 <code>index.html</code>，样式全写在页内，没有任何构建步骤。首页写自我介绍、几个项目卡片、联系方式，一页滑到底。项目卡片里 WOA_AutoBot、CrossClip、智巡草原这些，后来我把数据抽出来放进 <code>repos.json</code>，另外写了个脚本按它生成卡片 HTML——一开始是手写的，加一个项目就得回去改一次首页结构，改两次就烦了。抽出来之后，加项目只是往 json 里加一段。</p>
+<p>这一步没什么技术含量，但它决定了后面很多事：站点就是一堆静态文件，不需要服务器、不需要数据库、不需要 Node，任何能开浏览器的环境都能预览。</p>
+<h2 id="挂-pages设置比写页面还快">挂 Pages：设置比写页面还快</h2>
+<p>Pages 的流程就是仓库 → 设置里开一下 → 等一小会儿，站点就能用了。真正花时间的地方不在 Pages 本身，而在于我对着设置页那几个选项反复确认：源是从哪个分支出的、是仓库根目录还是子目录、HTTPS 什么时候生效。因为我的站不是纯粹的单页——首页在根，博客在 <code>blog/</code>，还有个题库小站挂在 <code>quiz/</code> 下面。这几块各自是独立的目录和静态文件，共享同一个域名，Paths 的关系得自己心里清楚，不然改起来很容易把根路径下的资源和你子目录里的相对路径搞混。</p>
+<p>这种目录结构最容易出问题的就是路径：子目录里的页面引用资源，绝对路径在 Pages 的子路径下容易对不上，相对路径又得算清楚页面在几层。我的处理方式很土——先算好相对层级，统一写死相对路径，简单粗暴，但不用额外配任何环境。</p>
+<h2 id="推送这件事比想象中麻烦">推送这件事比想象中麻烦</h2>
+<p>站搭好之后真正卡住我的是网络。我这边直连 github.com 一直不太顺，<code>git push</code> 经常走不下去，有时候等半天最后超时。它不是每次都挂，是时好时坏，所以最难忍。</p>
+<p>靠重试太看运气，我最后写了个推送脚本，走 api.github.com 的 Git Data API：本地正常 commit，脚本把这次改动按对象提交到远端，再对齐本地引用。好处是 api 这条线在我这边相对稳，坏处是它比 <code>git push</code> 麻烦多了，出问题时排查也绕。所以我给自己定的规矩是：本地编辑、本地 commit 照常，推送只走这一个脚本，不混着来，出问题只看一个地方。</p>
+<p>顺带说一句，这类「网络不稳」带来的方案选择，会反过来影响习惯。比如我后来在博客配图上宁可用仓库里本地相对路径，也不折腾外链——文件多一次提交体积就大一点，但至少在本地验证过是能用的。</p>
+<h2 id="发文章这条线长什么样">发文章这条线长什么样</h2>
+<p>现在发一篇博客的顺序是固定的：</p>
+<ol><li>在 <code>blog/posts/</code> 下新建一个 <code>YYYY-MM-DD-slug.md</code></li><li>填 front-matter，正文写 Markdown</li><li><code>cd blog &amp;&amp; python3 build.py</code>，生成文章页、首页和 <code>feed.xml</code></li><li><code>git add -A &amp;&amp; git commit</code>，提交记录写标题</li><li>跑推送脚本</li></ol>
+<p>生成器是纯 Python 标准库写的，读 Markdown 套模板，没有第三方依赖。好处是换台电脑装了 Python 就能发，不用回忆自己装了哪些包；坏处是 Markdown 语法只支持一个子集，写的时候得知道哪些能用哪些不能用。</p>
+<p>整个站从空仓库到能自动发文，实际写代码的时间不多，大部分时间在解决路径、网络和「要不要多一个中间层」这种小决定上。也正因为每一环都简单，我现在发一篇文章基本不用想流程，这才是我最想要的状态。</p>
+        </div>
+    </article>
+    <div class="post-nav"><a class="post-nav-link next" href="free-image-host-vs-repo-images.html"><span>更早一篇</span><strong>免费图床试了一圈，最后我把图片又塞回了仓库</strong></a></div>
+</main>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <p>© 2026 MYTH · 用 Python 生成的静态博客</p>
+        <div class="footer-links">
+            <a href="../../index.html">首页</a>
+            <a href="../../index.html#repos">开源项目</a>
+            <a href="https://github.com/hjtr7mymht-dot" target="_blank" rel="noopener">GitHub</a>
+            <a href="../feed.xml">RSS</a>
+        </div>
+    </div>
+</footer>
+<script src="../assets/blog.js"></script>
+</body>
+</html>
